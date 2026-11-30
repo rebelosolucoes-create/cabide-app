@@ -21,12 +21,16 @@ jobs:
       - name: Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Instalar plataforma e build-tools
+      - name: Aceitar licenças e instalar SDK
         run: |
+          yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
+      - name: Permissão do Gradle wrapper
+        run: chmod +x ./gradlew
+
       - name: Compilar APK
-        run: bash ./gradlew assembleDebug --no-daemon --stacktrace
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Renomear APK
         run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/CabideAtemporal.apk
