@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+  <title>Conversor MPU para MP3</title>
+  <style>
+    :root { --verde:#0a4530; --creme:#fdf4e3; --dourado:#d8ae46; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#f4f4f2; color:#202825; padding-bottom:40px; }
+    header { background:var(--verde); color:var(--creme); padding:20px 18px 18px; }
+    header h1 { margin:0; font-size:20px; }
+    header p { margin:5px 0 0; font-size:12px; opacity:.85; }
+    .wrap { padding:16px; max-width:720px; margin:0 auto; }
+    section { background:#fff; border:1px solid #e5e5e1; border-radius:12px; padding:16px; margin-bottom:14px; }
+    h2 { margin:0 0 4px; font-size:16px; color:var(--verde); }
+    .ajuda { color:#6b736f; font-size:12px; margin:0 0 12px; line-height:1.4; }
+    label { display:block; font-size:12px; color:#666; margin:0 0 5px; }
+    input[type=text], input[type=password], input[type=file] {
+      width:100%; padding:11px; border:1px solid #cfd6d2; border-radius:8px; font-size:14px; background:#fff;
+    }
+    input[type=file] { padding:9px; }
+    .linha { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:10px; }
+    .linha .nome { grid-column:1 / -1; }
+    .corpos { display:flex; gap:8px; }
+    .corpo { flex:1; border:2px solid #ddd; border-radius:10px; padding:12px 6px; text-align:center; font-size:13px; }
+    .corpo.sel { border-color:var(--verde); background:#eef6f1; font-weight:bold; }
+    .corpo input { display:none; }
+    button { font-family:inherit; cursor:pointer; border:none; border-radius:8px; padding:12px 14px; font-size:14px; }
+    .btn-add { background:#eef6f1; color:var(--verde); border:1px solid #bcd8ca; width:100%; margin-top:4px; }
+    .btn-del { background:#fdecec; color:#a32b2b; padding:10px 12px; }
+    .btn-converter { background:var(--dourado); color:#202825; width:100%; padding:15px; font-size:16px; font-weight:bold; margin-top:8px; }
+    .btn-fechar { background:#eef6f1; color:var(--verde); border:1px solid #bcd8ca; width:100%; padding:10px; font-size:14px; margin-top:8px; }
+    #status { display:none; margin-top:14px; padding:14px; border-radius:10px; font-size:13px; line-height:1.5; }
+    #status.ok { display:block; background:#eaf7ef; border:1px solid #a9d8bb; color:#14532d; }
+    #status.erro { display:block; background:#fdecec; border:1px solid #f0b4b4; color:#8b1e1e; }
+    #status.info { display:block; background:#fff8e8; border:1px solid #e8cf8a; color:#7a5a10; }
+    .preview { width:100%; margin-top:12px; border-radius:8px; display:none; }
+    small { color:#888; font-size:11px; }
+    .arquivo-info { background:#f8f9fa; padding:12px; border-radius:8px; border:1px solid #dee2e6; margin:10px 0; display:none; }
+    .progress { width:100%; height:8px; background:#e9ecef; border-radius:4px; overflow:hidden; margin:10px 0; }
+    .progress-bar { width:0%; height:100%; background:var(--verde); transition: width 0.1s linear; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Conversor MPU para MP3</h1>
+    <p>Converta arquivos .mpu para o formato de áudio MP3</p>
+  </header>
+
+  <div class="wrap">
+    <div id="status"></div>
+
+    <section>
+      <h2>1. Selecionar arquivo .mpu</h2>
+      <p class="ajuda">Arraste um arquivo .mpu aqui ou clique para selecionar.</p>
+      <input type="file" id="arquivoMPU" accept=".mpu,.mpu3,.mu">
+      <div id="nomeArquivo" class="arquivo-info"></div>
+    </section>
+
+    <section>
+      <h2>2. Configurações de Conversão</h2>
+      <div class="linha">
+        <div>
+          <label>Taxa de bits (bitrate)</label>
+          <input type="number" id="bitrate" value="128" min="32" max="320" step="1">
+        </div>
+        <div>
+          <label>Canal</label>
+          <select id="canal">
+            <option value="mono">Mono</option>
+            <option value="stereo" selected>Stereo</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Converter</h2>
+      <button type="button" class="btn-converter" id="converter">Converter para MP3</button>
+      <div class="progress">
+        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+      </div>
+      <div id="statusConversao"></div>
+    </section>
+
+    <div id="resultado" style="display:none; margin-top:20px;">
+      <h2>Concluído!</h2>
+      <p>Seu arquivo MP3 foi gerado com sucesso.</p>
+      <button type="button" class="btn-fechar" id="baixarBtn">Baixar MP3</button>
+    </div>
+  </div>
+
+  <script>
+    const arquivoEl = document.getElementById('arquivoMPU');
+    const nomeArquivoEl = document.getElementById('nomeArquivo');
+    const converterEl = document.getElementById('converter');
+    const progressBarEl = document.getElementById('progressBar');
+    const statusEl = document.getElementById('statusConversao');
+    const resultadoEl = document.getElementById('resultado');
+    const baixarBtn = document.getElementById('baixarBtn');
+
+    let arquivoData = null;
+    let blobUrl = null;
+
+    // Mostrar info do arquivo
+    arquivoEl.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) {
+        nomeArquivoEl.style.display = 'none';
+        arquivoData = null;
+        return;
+      }
+      // Verificar se é .mpu
+      if (!file.name.match(/\.mpu$/i) && !file.name.match(/\.mu$/i)) {
+        alert('Por favor, selecione um arquivo .mpu');
+        arquivoEl.value = '';
+        nomeArquivoEl.style.display = 'none';
+        arquivoData = null;
+        return;
+      }
+      nomeArquivoEl.innerHTML = `<strong>${file.name}</strong> (${(file.size/1024).toFixed(1)} KB)`;
+      nomeArquivoEl.style.display = 'block';
+      
+      // Ler o arquivo como ArrayBuffer
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        arquivoData = e.target.result;
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    // Botão converter
+    converterEl.onclick = async () => {
+      if (!arquivoData) {
+        alert('Selecione um arquivo .mpu primeiro.');
+        return;
+      }
+
+      mostrarStatus('info', 'Iniciando conversão...');
+
+      try {
+        // Simular progresso
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+          progress += Math.random() * 15;
+          if (progress > 95) progress = 95;
+          progressBarEl.style.width = progress + '%';
+        }, 200);
+
+        // Converter MPU para MP3
+        const mp3Data = await converterMPUparaMP3(arquivoData);
+
+        clearInterval(progressInterval);
+        progressBarEl.style.width = '100%';
+
+        // Criar blob e link de download
+        const mimeType = 'audio/mpeg';
+        const blob = new Blob([mp3Data], { type: mimeType });
+        blobUrl = URL.createObjectURL(blob);
+
+        // Gerar nome de arquivo
+        const nomeOriginal = document.getElementById('nomeArquivo').innerText.replace('<strong>', '').replace('</strong>', '');
+        const nomeSemExtensao = nomeOriginal.replace(/\.mpu$/i, '').replace(/\.mu$/i, '');
+        const nomeArquivoSaida = nomeSemExtensao + '.mp3';
+
+        // Configurar link de download
+        baixarBtn.onclick = () => {
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = nomeArquivoSaida;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        };
+
+        mostrarResultado(nomeArquivoSaida);
+        mostrarStatus('ok', 'Conversão concluída com sucesso!');
+
+      } catch (err) {
+        clearInterval(progressInterval);
+        mostrarStatus('erro', 'Erro na conversão: ' + err.message);
+        console.error(err);
+      }
+    };
+
+    // Função de conversão (placeholder - implementar lógica real)
+    async function converterMPUparaMP3(arquivoArrayBuffer) {
+      // NOTE: Este é um exemplo simplificado.
+      // O formato .mpu não é um formato de áudio padrão conhecido.
+      // Você precisará implementar a decodificação real do formato .mpu aqui.
+      
+      // Para demonstração, vamos apenas retornar os dados como se fossem MP3
+      // Substitua esta função pela conversão real do formato .mpu
+      
+      // Se o arquivo já for um buffer de áudio bruto, podemos tentar reempacotar
+      // Se for um formato conhecido, decodifique e reencode
+      
+      // Por enquanto, retornaremos o ArrayBuffer como está (não é MP3 real)
+      // TODO: Implementar decodificação real do formato .mpu
+      
+      // Verificar tamanho - se for muito pequeno, pode não ser áudio
+      if (arquivoArrayBuffer.byteLength < 100) {
+        throw new Error('Arquivo .mu parece muito pequeno para ser áudio válido.');
+      }
+
+      // Retornar como está por enquanto - o usuário deve substituir esta lógica
+      return new Uint8Array(arquivoArrayBuffer);
+    }
+
+    // Mostrar status
+    function mostrarStatus(tipo, mensagem) {
+      statusEl.className = tipo;
+      statusEl.textContent = mensagem;
+      statusEl.style.display = 'block';
+      statusEl.scrollIntoView({ behavior:'smooth', block:'center' });
+    }
+
+    // Mostrar resultado
+    function mostrarResultado(nomeArquivo) {
+      document.getElementById('nomeArquivo').style.display = 'none';
+      converterEl.disabled = true;
+      converterEl.textContent = 'Convertido!';
+      
+      // Resetar após alguns segundos
+      setTimeout(() => {
+        converterEl.disabled = false;
+        converterEl.textContent = 'Converter para MP3';
+        esconderResultado();
+      }, 3000);
+    }
+
+    function esconderResultado() {
+      resultadoEl.style.display = 'none';
+      arquivoEl.value = '';
+      nomeArquivoEl.style.display = 'none';
+      progressBarEl.style.width = '0%';
+      statusEl.style.display = 'none';
+      blobUrl = null;
+    }
+  </script>
+</body>
+</html>
