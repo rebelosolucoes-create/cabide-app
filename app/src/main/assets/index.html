@@ -527,10 +527,10 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       if (!fotos.length) { msg('Tire ou escolha pelo menos uma foto da roupa.', 'erro'); return; }
 
       const pecas = [...linhas.children].map(l => ({
-        nome: l.querySelector('.nome').value.trim(),
-        codigo: l.querySelector('.codigo').value.trim(),
-        tamanho: l.querySelector('.tamanho').value.trim(),
-        valor: l.querySelector('.valor').value.trim()
+        nome: (l.querySelector('input.nome') || {}).value?.trim() || '',
+        codigo: (l.querySelector('input.codigo') || {}).value?.trim() || '',
+        tamanho: (l.querySelector('input.tamanho') || {}).value?.trim() || '',
+        valor: (l.querySelector('input.valor') || {}).value?.trim() || ''
       })).filter(p => p.nome || p.codigo || p.tamanho || p.valor);
       logStep('Peças preenchidas: ' + pecas.length);
       pecas.forEach((p, i) => {
