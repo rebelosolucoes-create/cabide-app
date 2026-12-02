@@ -293,7 +293,7 @@
 MODELO: Mulher branca, cabelo preto, olhos pretos, 1,55 m, corpo ${corpo}, adulta, aparência 100% humana e realista, sem qualquer traço de inteligência artificial.
 VESTUÁRIO: a modelo deve vestir e usar EXATAMENTE as peças mostradas nas imagens de referência em anexo. É obrigatório manter 100% da cor original, textura do tecido, estampa, botões, modelagem e proporção das peças enviadas, sem alterar ou inventar detalhes nas peças.
 ${acessorios}
-CENÁRIO: sala premium de loja boutique/estúdio, acabamento elegante e iluminação quente e suave. Parede de fundo lisa dividida verticalmente ao meio: lado esquerdo branco fosco texturizado e lado direito pintado exatamente na cor verde ${VERDE}, a mesma da logomarca. Deixe o terço superior da parede totalmente limpo e livre de objetos para aplicação posterior da logomarca.
+CENÁRIO: sala premium de loja boutique/estúdio, acabamento elegante e iluminação quente e suave que combine e valorize as cores da roupa fotografada. Parede de fundo lisa dividida verticalmente ao meio: lado esquerdo branco fosco texturizado e lado direito pintado exatamente na cor verde ${VERDE}, a mesma da logomarca. A modelo fica centralizada, inteira, do meio das coxas para cima, sem cobrir o canto superior esquerdo. Deixe o canto superior esquerdo da parede totalmente limpo e livre de objetos para aplicação posterior da logomarca.
 HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios de cabelo soltos naturais, postura descontraída e acolhedora. Sem aparência artificial, sem pele plastificada e sem gerar nenhum texto, letreiro, etiqueta, marca d'água ou logotipo na imagem.`;
     }
 
@@ -391,78 +391,80 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       const w = img.width * escala, h = img.height * escala;
       ctx.drawImage(img, (L - w) / 2, (A - h) / 2, w, h);
 
-      const lw = Math.round(L * 0.28);
+      // Logo no canto superior esquerdo, sobre a parede — nunca sobre a modelo.
+      const lw = Math.round(L * 0.20);
       const lh = Math.round(logo.height * (lw / logo.width));
-      ctx.drawImage(logo, Math.round((L - lw) / 2), Math.round(A * 0.04), lw, lh);
+      ctx.drawImage(logo, margem, Math.round(A * 0.035), lw, lh);
 
-      // Carimbo "ATÉ 50% OFF" no canto superior direito, estilo selo inclinado.
+      // Banner "ATÉ 50% OFF": fundo amarelo, letra preta, estilo carimbo inclinado.
       if (comDesconto) {
         ctx.save();
-        ctx.translate(L - 150, 210);
-        ctx.rotate(-12 * Math.PI / 180);
-        ctx.fillStyle = '#d2342b';
-        roundedRect(ctx, -118, -34, 236, 68, 12);
+        ctx.translate(L - 170, 205);
+        ctx.rotate(-10 * Math.PI / 180);
+        ctx.fillStyle = '#f5c400';
+        roundedRect(ctx, -135, -36, 270, 72, 6);
         ctx.fill();
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = '#111111';
         ctx.lineWidth = 3;
-        roundedRect(ctx, -112, -28, 224, 56, 9);
+        roundedRect(ctx, -129, -30, 258, 60, 4);
         ctx.stroke();
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#111111';
         ctx.textAlign = 'center';
-        ctx.font = 'bold 34px Arial';
-        ctx.fillText('ATÉ 50% OFF', 0, -18);
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 32px Arial';
+        ctx.fillText('ATÉ 50% OFF', 0, 2);
         ctx.restore();
         ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
       }
 
-      const compacto = pecas.length > 4;
-      const cols = pecas.length === 1 ? 1 : 2;
+      // Placas QUADRADAS estilo premium, alinhadas na lateral direita, ao lado da roupa.
+      const quad = 200;                 // largura = altura (quadrada)
       const gaps = 16;
-      const cardW = cols === 1 ? Math.min(600, L - margem * 2) : Math.floor((L - margem * 2 - gaps) / 2);
-      const cardH = compacto ? 92 : 112;
-      const rows = Math.ceil(pecas.length / cols);
-      const blocoH = 34 + rows * cardH + (rows - 1) * gaps;
-      const yBase = A - 48 - blocoH;
+      const xBase = L - margem - quad;   // coluna fixa à direita
+      const yInicio = 300;
+      const blocoH = pecas.length * quad + (pecas.length - 1) * gaps;
+      const yBase = Math.min(yInicio, A - 48 - blocoH);
 
       ctx.textBaseline = 'top';
       ctx.fillStyle = VERDE;
       ctx.font = 'bold 20px Arial';
-      ctx.fillText('GARIMPO DISPONÍVEL', margem + 2, yBase + 2);
+      ctx.fillText('GARIMPO DISPONÍVEL', xBase, yBase - 34);
 
       pecas.forEach((p, i) => {
-        const col = cols === 1 ? 0 : i % cols;
-        const row = cols === 1 ? i : Math.floor(i / cols);
-        const x = cols === 1 ? Math.round((L - cardW) / 2) : margem + col * (cardW + gaps);
-        const y = yBase + 34 + row * (cardH + gaps);
+        const x = xBase;
+        const y = yBase + i * (quad + gaps);
 
-        ctx.fillStyle = 'rgba(0,0,0,0.20)';
-        roundedRect(ctx, x + 3, y + 4, cardW, cardH, 16);
+        // sombra
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        roundedRect(ctx, x + 4, y + 5, quad, quad, 10);
         ctx.fill();
 
-        ctx.fillStyle = 'rgba(255,255,255,0.96)';
-        roundedRect(ctx, x, y, cardW, cardH, 16);
+        // fundo branco premium com moldura verde
+        ctx.fillStyle = 'rgba(255,255,255,0.97)';
+        roundedRect(ctx, x, y, quad, quad, 10);
         ctx.fill();
+        ctx.strokeStyle = VERDE;
+        ctx.lineWidth = 3;
+        roundedRect(ctx, x, y, quad, quad, 10);
+        ctx.stroke();
 
-        ctx.fillStyle = VERDE;
-        ctx.fillRect(x, y + 12, 8, cardH - 24);
+        const pad = 18;
+        const maxW = quad - pad * 2;
 
-        const pad = 22;
-        const maxW = cardW - pad - 16;
         ctx.fillStyle = '#111111';
-        ctx.font = 'bold 18px Arial';
-        ctx.fillText(textoAjustado(ctx, p.nome || 'Peça', maxW, 18, true), x + pad, y + 12);
+        ctx.font = 'bold 19px Arial';
+        ctx.fillText(textoAjustado(ctx, p.nome || 'Peça', maxW, 19, true), x + pad, y + 20);
 
         ctx.fillStyle = VERDE;
-        ctx.font = 'bold 15px Arial';
-        ctx.fillText(
-          textoAjustado(ctx, 'CÓD. ' + (p.codigo || '—') + '   TAM. ' + (p.tamanho || '—'), maxW, 15, true),
-          x + pad, y + 42
-        );
+        ctx.font = 'bold 16px Arial';
+        ctx.fillText(textoAjustado(ctx, 'CÓD. ' + (p.codigo || '—'), maxW, 16, true), x + pad, y + 66);
+        ctx.fillText(textoAjustado(ctx, 'TAM. ' + (p.tamanho || '—'), maxW, 16, true), x + pad, y + 92);
 
         if (p.valor) {
           ctx.fillStyle = '#111111';
-          ctx.font = 'bold 21px Arial';
-          ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 21, true), x + pad, y + 70);
+          ctx.font = 'bold 26px Arial';
+          ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 26, true), x + pad, y + 140);
         }
       });
 
