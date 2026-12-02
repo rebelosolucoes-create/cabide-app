@@ -12,6 +12,7 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 - Tira a foto da roupa **pela câmera** (ou escolhe da galeria). Aceita até 4 fotos para vestido + sapato + acessórios.
 - Veste as peças em uma modelo fixa: **branca, cabelo preto, olhos pretos, 1,55 m, adulta, 100% humana**.
 - Corpo escolhido na hora: **Magro**, **Curvilíneo**, **G** ou **GG**.
+- Estilo/pose escolhido na hora: **Casual**, **Elegante**, **Trabalho** ou **Lazer**.
 - Pode completar o look com **acessórios combinando** (ligado por padrão; pode desligar).
 - Sala premium com parede de fundo **branca + verde da logomarca**, logomarca aplicada intacta.
 - **Uma placa pequena por peça** (ex.: vestido + sapato = 2 placas).
@@ -22,7 +23,8 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 - Modelo editável (padrão: branca, cabelo preto, olhos pretos, 1,55 m).
 - A **logomarca oficial e as placas são sempre aplicadas pelo app**, no canto/lateral, sem cobrir a modelo. O Gemini não desenha textos nem logos.
 - Saída vertical 9:16 (1080×1920) para stories/reels do Instagram.
-- Cenário: sala de moda premium com piso claro polido, tapete redondo de fibras naturais e parede verde/branca (verde da logomarca).
+- Cenário: parede curva em S, branca de um lado e verde exato do logo, piso claro neutro, luz difusa de estúdio.
+- A **logomarca fica somente no topo da placa informativa** (não solta na parede/enquadramento).
 
 ---
 

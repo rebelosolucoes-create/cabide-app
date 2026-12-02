@@ -78,14 +78,21 @@
     <section>
       <h2>3. Corpo da modelo</h2>
       <p class="ajuda">Escolha o corpo deste look.</p>
-      <div class="corpos">
+      <div class="corpos" id="corposCorpo">
         <div class="corpo sel" data-corpo="magro">Magro</div>
         <div class="corpo" data-corpo="curvilíneo">Curvilíneo</div>
         <div class="corpo" data-corpo="G (plus size/curvy)">G</div>
         <div class="corpo" data-corpo="GG (plus size/curvy)">GG</div>
       </div>
+      <p class="ajuda" style="margin-top:12px">Estilo / pose:</p>
+      <div class="corpos" id="estilos">
+        <div class="corpo sel" data-estilo="casual">Casual</div>
+        <div class="corpo" data-estilo="elegante">Elegante</div>
+        <div class="corpo" data-estilo="trabalho">Trabalho</div>
+        <div class="corpo" data-estilo="lazer">Lazer</div>
+      </div>
       <p class="ajuda" style="margin-top:12px">Descrição da modelo (editável):</p>
-      <input type="text" id="modeloDesc" value="Mulher branca, cabelo preto, olhos pretos, 1,55 m, sorrindo, adulta, 100% humana e realista">
+      <input type="text" id="modeloDesc" value="Mulher brasileira, 40+ anos, pele clara com textura natural, poros e linhas de expressão sutis, olhos pretos, cabelo preto longo, 1,55 m, 100% humana e realista">
     </section>
 
     <section>
@@ -244,11 +251,19 @@
     novaLinha();
 
     let corpo = 'magro';
-    document.querySelectorAll('.corpo').forEach(el => {
+    let estilo = 'casual';
+    document.querySelectorAll('#corposCorpo .corpo').forEach(el => {
       el.onclick = () => {
-        document.querySelectorAll('.corpo').forEach(c => c.classList.remove('sel'));
+        document.querySelectorAll('#corposCorpo .corpo').forEach(c => c.classList.remove('sel'));
         el.classList.add('sel');
         corpo = el.dataset.corpo;
+      };
+    });
+    document.querySelectorAll('#estilos .corpo').forEach(el => {
+      el.onclick = () => {
+        document.querySelectorAll('#estilos .corpo').forEach(c => c.classList.remove('sel'));
+        el.classList.add('sel');
+        estilo = el.dataset.estilo;
       };
     });
 
@@ -296,28 +311,28 @@
       const valor = p.valor || '';
       // Regra: com carimbo de desconto marcado, o VALOR não aparece. Sem carimbo, aparece o valor.
       const valorVisivel = !descontoEl.checked && valor;
-      const valorTexto = valorVisivel ? ` e valor R$ ${valor}` : '';
-      const modelo = modeloDescEl.value.trim() || 'Mulher brasileira, 1,55 m, 100% humana e realista';
+      const valorTexto = valorVisivel ? ` R$ ${valor}.` : '';
+      const modelo = modeloDescEl.value.trim() || 'Mulher brasileira, 40+ anos, pele clara com textura natural, poros e linhas de expressão sutis, olhos pretos, cabelo preto longo, 1,55 m, 100% humana e realista';
 
       const acessorios = acessoriosEl.checked
-        ? `ACESSÓRIOS: Complete o look com brincos de argola dourados, bracelete fino dourado e óculos de sol quadrados com armação dourada, todos discretos e coordenados com a peça, mantendo a peça original intacta.`
+        ? 'ACESSÓRIOS: complete o look com acessórios discretos e coordenados com a peça, mantendo a peça original intacta.'
         : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente nas fotos de referência.';
 
-      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, carimbo ou marca d'água na imagem. Deixe um espaço livre na parede para a logomarca oficial e um espaço livre ao lado da modelo para a placa informativa — ambos serão aplicados depois no aparelho. A placa conterá: ${nome}, Cód: ${codigo}, Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' (sem valor, pois o carimbo de desconto foi marcado)' : ''}.`;
+      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, carimbo ou marca d'água na imagem. Deixe o lado limpo do enquadramento livre — ao lado da modelo — para a placa informativa que será aplicada depois no aparelho. A placa conterá SOMENTE o logotipo Cabide Atemporal no topo, seguido de: ${nome} — Cód: ${codigo} — Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' sem valor, pois o carimbo de desconto foi marcado' : ''}.`;
 
-      return `Fotografia editorial de moda em formato vertical 9:16 (1080x1920 px) para o Instagram do brechó Cabide Atemporal (@cabideatemporal.jp), capturada com câmera profissional DSLR 85mm f/1.8, iluminação natural de estúdio difusa, sombras suaves e realismo fotográfico absoluto (textura real de pele com poros visíveis, sem aspecto plástico, render 3D ou traços artificiais).
+      return `Ultra-realistic professional studio photograph, 9:16 vertical aspect ratio (1080x1920), captured on a full-frame camera with an 85mm f/1.8 lens. In the scene, the model stands naturally and gracefully in a premium fashion studio space, wearing the exact garment from the reference image, preserving 100% of the fabric texture, print colors and natural drape.
 
-MODELO: ${modelo}, corpo ${corpo}, em pose natural e elegante. Aparência 100% humana e realista.
+MODELO: ${modelo}, corpo ${corpo}, estilo/pose: ${estilo}. Sharp focus on the model and the fabric.
 
-VESTUÁRIO: a modelo veste obrigatoriamente a peça "${nome}" da imagem de referência em anexo, preservando fielmente a cor, o tecido, o caimento e os detalhes originais da peça, sem alterar ou inventar detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
+VESTUÁRIO: a modelo veste obrigatoriamente a peça "${nome}" da imagem de referência em anexo, preservando fielmente a cor, o tecido, a estampa, o caimento e os detalhes originais da peça, sem alterar ou inventar detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
 
 ${acessorios}
 
-CENÁRIO: sala de moda premium sofisticada e acolhedora, com piso claro polido, tapete redondo de fibras naturais e acabamento refinado. Ao fundo, uma parede elegante em verde (na cor exata da logomarca) e branco, com espaço livre para a logomarca ser aplicada depois, sem encostar ou atrapalhar a modelo nem a placa informativa.
+CENÁRIO: smooth curved S-wave wall split cleanly between crisp white on one side and the exact deep forest/emerald green tone of the Cabide Atemporal logo on the other, clean light neutral floor, soft diffused studio lighting with natural shadows. No rugs or extra objects.
 
 ${identidade}
 
-HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios de cabelo soltos naturais, postura descontraída e acolhedora. Sem aparência artificial, sem pele plastificada.`;
+HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e linhas de expressão sutis, fios de cabelo soltos naturais, sem aspecto plástico, render 3D ou traços artificiais. Natural depth of field, authentic editorial photography for Instagram.`;
     }
 
     async function gerarImagem(chave, listaFotos, prompt) {
@@ -433,10 +448,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       const w = img.width * escala, h = img.height * escala;
       ctx.drawImage(img, (L - w) / 2, (A - h) / 2, w, h);
 
-      // Logo no canto superior esquerdo, sobre a parede — nunca sobre a modelo.
-      const lw = Math.round(L * 0.20);
-      const lh = Math.round(logo.height * (lw / logo.width));
-      ctx.drawImage(logo, margem, Math.round(A * 0.035), lw, lh);
+      // O logotipo NÃO é solto na parede: fica somente no topo da placa informativa.
 
       // Banner "ATÉ 50% OFF": fundo amarelo, letra preta, estilo carimbo inclinado.
       if (comDesconto) {
@@ -494,20 +506,27 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
           const pad = 18;
           const maxW = quad - pad * 2;
 
+          // Logotipo SOMENTE no topo da placa.
+          const lw = 64;
+          const lh = Math.round(logo.height * (lw / logo.width));
+          ctx.drawImage(logo, Math.round(x + (quad - lw) / 2), y + 10, lw, lh);
+
+          const textoY = y + 14 + lh;
+
           ctx.fillStyle = '#111111';
-          ctx.font = 'bold 19px Arial';
-          ctx.fillText(textoAjustado(ctx, p.nome || 'Peça', maxW, 19, true), x + pad, y + 20);
+          ctx.font = 'bold 17px Arial';
+          ctx.fillText(textoAjustado(ctx, p.nome || 'Peça', maxW, 17, true), x + pad, textoY);
 
           ctx.fillStyle = VERDE;
-          ctx.font = 'bold 16px Arial';
-          ctx.fillText(textoAjustado(ctx, 'CÓD. ' + (p.codigo || '—'), maxW, 16, true), x + pad, y + 66);
-          ctx.fillText(textoAjustado(ctx, 'TAM. ' + (p.tamanho || '—'), maxW, 16, true), x + pad, y + 92);
+          ctx.font = 'bold 15px Arial';
+          ctx.fillText(textoAjustado(ctx, 'CÓD. ' + (p.codigo || '—'), maxW, 15, true), x + pad, textoY + 32);
+          ctx.fillText(textoAjustado(ctx, 'TAM. ' + (p.tamanho || '—'), maxW, 15, true), x + pad, textoY + 56);
 
           // Com carimbo de desconto marcado, o valor NÃO aparece na placa.
           if (p.valor && !comDesconto) {
             ctx.fillStyle = '#111111';
-            ctx.font = 'bold 26px Arial';
-            ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 26, true), x + pad, y + 140);
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 24, true), x + pad, textoY + 90);
           }
         });
 
