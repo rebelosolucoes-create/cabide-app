@@ -102,7 +102,6 @@
       <h2>5. Gerar e salvar</h2>
       <p class="ajuda">A arte será salva na galeria, em <b>Pictures/Cabide Atemporal</b>.</p>
       <button type="button" class="btn-gerar" id="gerar">Gerar arte</button>
-      <button type="button" class="btn-add" id="testeSalvamento" style="margin-top:9px;">🧪 Testar salvamento (sem Gemini)</button>
       <img id="preview" class="preview" alt="Prévia da arte gerada">
       <div id="botoesArte" style="display:none; margin-top:12px; grid-template-columns:1fr 1fr; gap:9px;">
         <button type="button" class="btn-add" id="verArte">👁 Ver arte salva</button>
@@ -515,35 +514,6 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       logStep('Resultado do salvamento: ' + resultado);
       return resultado;
     }
-
-    document.getElementById('testeSalvamento').onclick = async () => {
-      try {
-        logEl.textContent = '';
-        logStep('=== Teste sem Gemini ===');
-        const t = document.createElement('canvas');
-        t.width = 864; t.height = 1080;
-        const tc = t.getContext('2d');
-        const grad = tc.createLinearGradient(0, 0, t.width, t.height);
-        grad.addColorStop(0, '#06442B');
-        grad.addColorStop(1, '#fdf4e3');
-        tc.fillStyle = grad;
-        tc.fillRect(0, 0, t.width, t.height);
-        tc.fillStyle = '#ffffff';
-        tc.font = 'bold 44px Arial';
-        tc.textAlign = 'center';
-        tc.fillText('TESTE DE SALVAMENTO', t.width / 2, 120);
-        const testeB64 = t.toDataURL('image/jpeg', 0.9).split(',')[1];
-        const pecasTeste = [{ nome: 'Vestido Midi (teste)', codigo: 'TESTE', tamanho: 'M', valor: '99,90' }];
-        msg('Gerando imagem de teste...', 'info');
-        const res = await montarArte(testeB64, pecasTeste, 'teste_salvamento', false, true);
-        if (res === 'OK') botoesArte.style.display = 'grid';
-        msg(res === 'OK'
-          ? '✅ Teste OK! A prévia apareceu e a arte foi salva. Use "Ver arte salva".'
-          : ('Teste falhou ao salvar: ' + res), res === 'OK' ? 'ok' : 'erro');
-      } catch (e) {
-        msg('Erro no teste: ' + e.message, 'erro');
-      }
-    };
 
     const botoesArte = document.getElementById('botoesArte');
     document.getElementById('verArte').onclick = () => {
