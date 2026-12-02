@@ -21,7 +21,8 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 - Carimbo **"Até 50% OFF"** opcional (fundo amarelo, letra preta).
 - Modelo editável (padrão: branca, cabelo preto, olhos pretos, 1,55 m).
 - A **logomarca oficial e as placas são sempre aplicadas pelo app**, no canto/lateral, sem cobrir a modelo. O Gemini não desenha textos nem logos.
-- Saída em feed do Instagram, 1080×1350.
+- Saída vertical 9:16 (1080×1920) para stories/reels do Instagram.
+- Cenário: sala de moda premium com piso claro polido, tapete redondo de fibras naturais e parede verde/branca (verde da logomarca).
 
 ---
 

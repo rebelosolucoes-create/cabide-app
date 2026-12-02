@@ -303,17 +303,17 @@
         ? `ACESSÓRIOS: Complete o look com brincos de argola dourados, bracelete fino dourado e óculos de sol quadrados com armação dourada, todos discretos e coordenados com a peça, mantendo a peça original intacta.`
         : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente nas fotos de referência.';
 
-      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, carimbo ou marca d'água na imagem, e mantenha o canto superior esquerdo livre. A logomarca oficial, a placa com código "${codigo}", tamanho "${tamanho}"${valorTexto}${descontoEl.checked ? ' (sem valor, pois o carimbo de desconto foi marcado)' : ''} e o carimbo promocional serão aplicados depois no aparelho. Deixe espaço livre ao lado da modelo para as placas.`;
+      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, carimbo ou marca d'água na imagem. Deixe um espaço livre na parede para a logomarca oficial e um espaço livre ao lado da modelo para a placa informativa — ambos serão aplicados depois no aparelho. A placa conterá: ${nome}, Cód: ${codigo}, Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' (sem valor, pois o carimbo de desconto foi marcado)' : ''}.`;
 
-      return `Arte promocional vertical (formato feed 4:5) para o brechó Cabide Atemporal. Fotografia comercial nítida, cores vibrantes de verão e composição promocional limpa.
+      return `Fotografia editorial de moda em formato vertical 9:16 (1080x1920 px) para o Instagram do brechó Cabide Atemporal (@cabideatemporal.jp), capturada com câmera profissional DSLR 85mm f/1.8, iluminação natural de estúdio difusa, sombras suaves e realismo fotográfico absoluto (textura real de pele com poros visíveis, sem aspecto plástico, render 3D ou traços artificiais).
 
-MODELO: ${modelo}, corpo ${corpo}, postura sorrindo, uma mão ao cabelo. Aparência 100% humana e realista, sem qualquer traço de inteligência artificial.
+MODELO: ${modelo}, corpo ${corpo}, em pose natural e elegante. Aparência 100% humana e realista.
 
-VESTUÁRIO: a modelo deve vestir e usar EXATAMENTE a peça "${nome}" mostrada nas imagens de referência em anexo. É obrigatório manter 100% da cor original, textura do tecido, estampa, riscas, botões, modelagem e proporção da peça enviada, sem alterar ou inventar detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
+VESTUÁRIO: a modelo veste obrigatoriamente a peça "${nome}" da imagem de referência em anexo, preservando fielmente a cor, o tecido, o caimento e os detalhes originais da peça, sem alterar ou inventar detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
 
 ${acessorios}
 
-CENÁRIO: ao ar livre, junto a uma piscina azul-turquesa com palmeiras e luz solar tropical ao fundo. O cenário e a iluminação devem combinar e valorizar as cores da peça fotografada.
+CENÁRIO: sala de moda premium sofisticada e acolhedora, com piso claro polido, tapete redondo de fibras naturais e acabamento refinado. Ao fundo, uma parede elegante em verde (na cor exata da logomarca) e branco, com espaço livre para a logomarca ser aplicada depois, sem encostar ou atrapalhar a modelo nem a placa informativa.
 
 ${identidade}
 
@@ -329,7 +329,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
         ] }],
         generationConfig: {
           responseModalities: ['IMAGE'],
-          imageConfig: { aspectRatio: '4:5' }
+          imageConfig: { aspectRatio: '9:16' }
         }
       };
       logStep('Enviando ' + listaFotos.length + ' foto(s) ao Gemini (' + MODELO_GEMINI + ')...');
@@ -405,7 +405,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       const img = await carregarImagem('data:image/jpeg;base64,' + base64Img);
       const logo = await carregarImagem(LOGO_DATA);
       logStep('Imagem e logo carregados.');
-      const L = 1080, A = 1350, margem = 44;
+      const L = 1080, A = 1920, margem = 44;
       const canvas = document.createElement('canvas');
       canvas.width = L; canvas.height = A;
       const ctx = canvas.getContext('2d');
@@ -422,7 +422,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       // Banner "ATÉ 50% OFF": fundo amarelo, letra preta, estilo carimbo inclinado.
       if (comDesconto) {
         ctx.save();
-        ctx.translate(L - 170, 205);
+        ctx.translate(L - 170, 320);
         ctx.rotate(-10 * Math.PI / 180);
         ctx.fillStyle = '#f5c400';
         roundedRect(ctx, -135, -36, 270, 72, 6);
@@ -445,7 +445,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       const quad = 200;                 // largura = altura (quadrada)
       const gaps = 16;
       const xBase = L - margem - quad;   // coluna fixa à direita
-      const yInicio = 300;
+      const yInicio = 640;
       const blocoH = pecas.length * quad + (pecas.length - 1) * gaps;
       const yBase = Math.min(yInicio, A - 48 - blocoH);
 
