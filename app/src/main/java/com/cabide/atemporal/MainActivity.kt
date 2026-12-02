@@ -16,7 +16,11 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
+import android.webkit.UriArray
 import android.webkit.WebView
+import android.webkit.ValueCallback
+import android.webkit.UriArray
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.content.FileProvider
@@ -54,7 +58,31 @@ class MainActivity : Activity() {
             setSupportZoom(false)
         }
         webView.webViewClient = WebViewClient()
-        webView.webChromeClient = WebChromeClient()
+                // Configuração para permitir escolher foto da galeria (Android 10+)
+        val filePathCallback = ArrayList<Uri>()
+
+        webView.webChromeClient = object(WebChromeClient()) {
+            // Método para Android 10 (API 29) e superior
+            override fun onShowFileChooser(
+                uploadMessage: ValueCallback<UriArray>,
+                filePathCallback: ValueCallback<Array<String>>?,
+                fileChooserParams: FileChooserParams
+            ): Boolean {
+                // Cria intent para abrir a galeria
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "image/*"
+                }
+
+                try {
+                    // Retorna o resultado para o WebView
+                    uploadMessage.onReceiveValue(UriArray(arrayOf(intent.dataString)))
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+                return true
+            }
+        }
         webView.addJavascriptInterface(GalleryBridge(), "Galeria")
         webView.addJavascriptInterface(CameraBridge(), "Camera")
 
