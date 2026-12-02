@@ -93,9 +93,9 @@
       <p class="ajuda"><b>Obrigatório:</b> descrição, código e tamanho. O valor é opcional — se ficar em branco, não aparece. <b>Cada peça vira uma placa pequena</b> (vestido + sapato = 2 placas).</p>
       <div id="linhas"></div>
       <button type="button" class="btn-add" id="add">+ Adicionar peça</button>
-      <label class="opcao"><input type="checkbox" id="desconto"> 🏷️ Destaque "Até 50% OFF" na arte</label>
+      <label class="opcao"><input type="checkbox" id="desconto"> 🏷️ Carimbo "Até 50% OFF" (marque para aparecer; com ele, o valor não aparece)</label>
       <label class="opcao"><input type="checkbox" id="acessorios" checked> Completar o look com acessórios combinando</label>
-      <label class="opcao"><input type="checkbox" id="overlay" checked> Aplicar logo, placa e carimbo no aparelho (se desmarcar, o Gemini desenha tudo)</label>
+      <p class="ajuda" style="margin-top:10px">A logomarca e as placas são aplicadas automaticamente, sem cobrir a modelo.</p>
     </section>
 
     <section>
@@ -126,7 +126,6 @@
     const linhas = document.getElementById('linhas');
     const acessoriosEl = document.getElementById('acessorios');
     const descontoEl = document.getElementById('desconto');
-    const overlayEl = document.getElementById('overlay');
     const modeloDescEl = document.getElementById('modeloDesc');
     const fotos = [];
 
@@ -304,13 +303,7 @@
         ? `ACESSÓRIOS: Complete o look com brincos de argola dourados, bracelete fino dourado e óculos de sol quadrados com armação dourada, todos discretos e coordenados com a peça, mantendo a peça original intacta.`
         : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente nas fotos de referência.';
 
-      const promocional = descontoEl.checked
-        ? `DESTAQUE PROMOCIONAL: "Até 50% OFF" em branco e amarelo-dourado sobre um traço de pincel magenta escuro.`
-        : 'Sem texto promocional de desconto.';
-
-      const identidade = overlayEl.checked
-        ? `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo ou marca d'água na imagem. A identidade visual, a placa com código "${codigo}", tamanho "${tamanho}"${valorTexto} e o carimbo serão aplicados depois no aparelho.${descontoEl.checked ? ' Com o desconto marcado, NÃO mostrar o valor da peça.' : ''}`
-        : `ELEMENTOS PROMOCIONAIS (devem aparecer na imagem): no canto superior direito um selo circular verde e dourado com ícone de cabide e flor vermelha, escrito "Cabide Atemporal". Abaixo, à direita, o título em caligrafia preta "${nome}" e uma etiqueta roxa/magenta com "Cód: ${codigo}"${tamanho ? ` e "Tam: ${tamanho}"` : ''}${valorTexto ? `, além do valor R$ ${valor}` : ''}. ${promocional}${descontoEl.checked ? ' com desconto, NÃO mostrar o valor da peça.' : ''} No canto inferior direito, um recorte retangular mostrando a vista traseira da modelo com a mesma peça. No canto inferior esquerdo, texto manuscrito branco "Estilo, conforto e muito charme!", uma flor de hibisco rosa e uma faixa curva roxa na base.`;
+      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, carimbo ou marca d'água na imagem, e mantenha o canto superior esquerdo livre. A logomarca oficial, a placa com código "${codigo}", tamanho "${tamanho}"${valorTexto}${descontoEl.checked ? ' (sem valor, pois o carimbo de desconto foi marcado)' : ''} e o carimbo promocional serão aplicados depois no aparelho. Deixe espaço livre ao lado da modelo para as placas.`;
 
       return `Arte promocional vertical (formato feed 4:5) para o brechó Cabide Atemporal. Fotografia comercial nítida, cores vibrantes de verão e composição promocional limpa.
 
@@ -407,7 +400,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       return texto;
     }
 
-    async function montarArte(base64Img, pecas, nomeArquivo, comDesconto, comOverlay) {
+    async function montarArte(base64Img, pecas, nomeArquivo, comDesconto) {
       logStep('Montando arte com ' + pecas.length + ' placa(s)...');
       const img = await carregarImagem('data:image/jpeg;base64,' + base64Img);
       const logo = await carregarImagem(LOGO_DATA);
@@ -422,15 +415,12 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       ctx.drawImage(img, (L - w) / 2, (A - h) / 2, w, h);
 
       // Logo no canto superior esquerdo, sobre a parede — nunca sobre a modelo.
-      // Só é aplicado se o checkbox de overlay estiver marcado.
-      if (comOverlay) {
-        const lw = Math.round(L * 0.20);
-        const lh = Math.round(logo.height * (lw / logo.width));
-        ctx.drawImage(logo, margem, Math.round(A * 0.035), lw, lh);
-      }
+      const lw = Math.round(L * 0.20);
+      const lh = Math.round(logo.height * (lw / logo.width));
+      ctx.drawImage(logo, margem, Math.round(A * 0.035), lw, lh);
 
       // Banner "ATÉ 50% OFF": fundo amarelo, letra preta, estilo carimbo inclinado.
-      if (comDesconto && comOverlay) {
+      if (comDesconto) {
         ctx.save();
         ctx.translate(L - 170, 205);
         ctx.rotate(-10 * Math.PI / 180);
@@ -452,16 +442,14 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       }
 
       // Placas QUADRADAS estilo premium, alinhadas na lateral direita, ao lado da roupa.
-      // Só são aplicadas se o checkbox de overlay estiver marcado.
-      if (comOverlay) {
-        const quad = 200;                 // largura = altura (quadrada)
-        const gaps = 16;
-        const xBase = L - margem - quad;   // coluna fixa à direita
-        const yInicio = 300;
-        const blocoH = pecas.length * quad + (pecas.length - 1) * gaps;
-        const yBase = Math.min(yInicio, A - 48 - blocoH);
+      const quad = 200;                 // largura = altura (quadrada)
+      const gaps = 16;
+      const xBase = L - margem - quad;   // coluna fixa à direita
+      const yInicio = 300;
+      const blocoH = pecas.length * quad + (pecas.length - 1) * gaps;
+      const yBase = Math.min(yInicio, A - 48 - blocoH);
 
-        ctx.textBaseline = 'top';
+      ctx.textBaseline = 'top';
         ctx.fillStyle = VERDE;
         ctx.font = 'bold 20px Arial';
         ctx.fillText('GARIMPO DISPONÍVEL', xBase, yBase - 34);
@@ -503,7 +491,6 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
             ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 26, true), x + pad, y + 140);
           }
         });
-      }
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
       logStep('Prévia pronta (' + dataUrl.length + ' caracteres). Exibindo...');
@@ -566,7 +553,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
         const imgB64 = await gerarImagem(chave, fotos, montarPrompt(pecas));
         msg('Imagem gerada. Montando placa e salvando na galeria...', 'info');
         const nome = 'look_' + (pecas[0].codigo || 'insta');
-        const res = await montarArte(imgB64, pecas, nome, descontoEl.checked, overlayEl.checked);
+        const res = await montarArte(imgB64, pecas, nome, descontoEl.checked);
         if (res === 'OK') botoesArte.style.display = 'grid';
         msg(res === 'OK'
           ? 'Arte pronta! Salva em Pictures/Cabide Atemporal. Use os botões acima para ver.'

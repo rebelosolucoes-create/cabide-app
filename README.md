@@ -20,7 +20,7 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 - **Prompt promocional estilo "Maiô Deep"**: cenário tropical (piscina azul-turquesa, palmeiras, luz solar), acessórios dourados, título em caligrafia, recorte da vista traseira, flor de hibisco e faixa roxa — com nome/código/tamanho/valor vindos do formulário.
 - Carimbo **"Até 50% OFF"** opcional (fundo amarelo, letra preta).
 - Modelo editável (padrão: branca, cabelo preto, olhos pretos, 1,55 m).
-- Checkbox **"Aplicar logo, placa e carimbo no aparelho"**: marcado = o app aplica logo/placas/carimbo; desmarcado = o Gemini desenha todos os elementos promocionais.
+- A **logomarca oficial e as placas são sempre aplicadas pelo app**, no canto/lateral, sem cobrir a modelo. O Gemini não desenha textos nem logos.
 - Saída em feed do Instagram, 1080×1350.
 
 ---
