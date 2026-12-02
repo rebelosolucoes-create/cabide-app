@@ -98,6 +98,10 @@
       <p class="ajuda">A arte será salva na galeria, em <b>Pictures/Cabide Atemporal</b>.</p>
       <button type="button" class="btn-gerar" id="gerar">Gerar arte</button>
       <img id="preview" class="preview" alt="Prévia da arte gerada">
+      <div id="botoesArte" style="display:none; margin-top:12px; grid-template-columns:1fr 1fr; gap:9px;">
+        <button type="button" class="btn-add" id="verArte">👁 Ver arte salva</button>
+        <button type="button" class="btn-add" id="abrirPasta">📂 Abrir pasta</button>
+      </div>
     </section>
 
     <small>Arte criada com Gemini · logomarca e placas aplicadas no aparelho.</small>
@@ -422,6 +426,18 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       return Galeria.salvarNaGaleria(dataUrl.split(',')[1], nomeArquivo);
     }
 
+    const botoesArte = document.getElementById('botoesArte');
+    document.getElementById('verArte').onclick = () => {
+      if (typeof Galeria === 'undefined' || !Galeria.verArte) { msg('Recurso indisponível nesta versão.', 'erro'); return; }
+      const res = Galeria.verArte();
+      if (res !== 'OK') msg(res, 'erro');
+    };
+    document.getElementById('abrirPasta').onclick = () => {
+      if (typeof Galeria === 'undefined' || !Galeria.abrirPasta) { msg('Recurso indisponível nesta versão.', 'erro'); return; }
+      const res = Galeria.abrirPasta();
+      if (res !== 'OK') msg(res, 'erro');
+    };
+
     document.getElementById('gerar').onclick = async () => {
       const chave = chaveEl.value.trim() || localStorage.getItem('cabide_chave') || '';
       if (!chave) { msg('Informe e salve a chave do Gemini.', 'erro'); return; }
@@ -444,8 +460,9 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
         msg('Imagem gerada. Montando placa e salvando na galeria...', 'info');
         const nome = 'look_' + (pecas[0].codigo || 'insta');
         const res = await montarArte(imgB64, pecas, nome);
+        if (res === 'OK') botoesArte.style.display = 'grid';
         msg(res === 'OK'
-          ? 'Arte pronta! Salva em Pictures/Cabide Atemporal.'
+          ? 'Arte pronta! Salva em Pictures/Cabide Atemporal. Use os botões acima para ver.'
           : ('Arte gerada, mas houve problema ao salvar: ' + res), res === 'OK' ? 'ok' : 'erro');
       } catch (e) {
         msg('Erro: ' + e.message, 'erro');

@@ -35,6 +35,9 @@ class MainActivity : Activity() {
     /** Callback do input type=file da galeria, guardado até a foto ser escolhida. */
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
+    /** URI da última arte salva, para abrir na galeria pelo botão "Ver arte". */
+    private var ultimaArteUri: Uri? = null
+
     companion object {
         private const val REQ_CAMERA = 1001
         private const val REQ_PERMISSAO_CAMERA = 1002
@@ -241,6 +244,56 @@ class MainActivity : Activity() {
     /** Ponte chamada pelo JavaScript para salvar a arte em uma pasta da galeria. */
     inner class GalleryBridge {
 
+        /** Abre a última arte salva no visualizador de imagens do celular. */
+        @JavascriptInterface
+        fun verArte(): String {
+            return try {
+                val uri = ultimaArteUri
+                    ?: return "Nenhuma arte foi salva ainda nesta sessão."
+                runOnUiThread {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "image/jpeg")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(intent)
+                }
+                "OK"
+            } catch (e: Exception) {
+                "Não foi possível abrir a arte: ${e.message}"
+            }
+        }
+
+        /** Abre a pasta Pictures/Cabide Atemporal no gerenciador de arquivos. */
+        @JavascriptInterface
+        fun abrirPasta(): String {
+            return try {
+                runOnUiThread {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(
+                            android.provider.DocumentsContract.buildDocumentUri(
+                                "com.android.externalstorage.documents",
+                                "primary:Pictures/Cabide Atemporal"
+                            ),
+                            "vnd.android.document/directory"
+                        )
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    try {
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Abra Arquivos > Pictures > Cabide Atemporal",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                "OK"
+            } catch (e: Exception) {
+                "Erro: ${e.message}"
+            }
+        }
+
         @JavascriptInterface
         fun salvarNaGaleria(base64: String, nomeArquivo: String): String {
             return try {
@@ -269,6 +322,9 @@ class MainActivity : Activity() {
                 valores.clear()
                 valores.put(MediaStore.Images.Media.IS_PENDING, 0)
                 contentResolver.update(uri, valores, null, null)
+
+                // Guarda a URI para o botão "Ver arte salva" abrir a imagem.
+                ultimaArteUri = uri
 
                 runOnUiThread {
                     Toast.makeText(
