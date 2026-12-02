@@ -55,6 +55,7 @@
 
   <div class="wrap">
     <div id="status"></div>
+    <div id="log" style="display:none; background:#1e2724; color:#cfe8d8; font-family:monospace; font-size:11px; padding:10px; border-radius:8px; margin-bottom:12px; white-space:pre-wrap; line-height:1.5;"></div>
 
     <section>
       <h2>1. Chave do Gemini</h2>
@@ -98,6 +99,7 @@
       <h2>5. Gerar e salvar</h2>
       <p class="ajuda">A arte será salva na galeria, em <b>Pictures/Cabide Atemporal</b>.</p>
       <button type="button" class="btn-gerar" id="gerar">Gerar arte</button>
+      <button type="button" class="btn-add" id="testeSalvamento" style="margin-top:9px;">🧪 Testar salvamento (sem Gemini)</button>
       <img id="preview" class="preview" alt="Prévia da arte gerada">
       <div id="botoesArte" style="display:none; margin-top:12px; grid-template-columns:1fr 1fr; gap:9px;">
         <button type="button" class="btn-add" id="verArte">👁 Ver arte salva</button>
@@ -124,9 +126,18 @@
     const descontoEl = document.getElementById('desconto');
     const fotos = [];
 
+    const logEl = document.getElementById('log');
+
+    function logStep(texto) {
+      logEl.style.display = 'block';
+      const hora = new Date().toLocaleTimeString('pt-BR');
+      logEl.textContent += '[' + hora + '] ' + texto + '\n';
+    }
+
     function msg(texto, tipo) {
       statusEl.className = tipo || 'info';
       statusEl.textContent = texto;
+      logStep((tipo === 'erro' ? 'ERRO: ' : '') + texto);
       statusEl.scrollIntoView({ behavior:'smooth', block:'center' });
     }
 
@@ -298,22 +309,31 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
           imageConfig: { aspectRatio: '4:5' }
         }
       };
+      logStep('Enviando ' + listaFotos.length + ' foto(s) ao Gemini (' + MODELO_GEMINI + ')...');
       const resp = await fetchComTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(corpoReq)
       }, 60000);
+      logStep('Resposta HTTP ' + resp.status + ' recebida.');
       let data;
       try { data = await resp.json(); } catch (e) { throw new Error('Resposta inválida da API (' + resp.status + ')'); }
       if (!resp.ok) {
-        throw new Error((data.error && data.error.message) || ('Erro ' + resp.status));
+        const detalhe = (data.error && data.error.message) || ('Erro ' + resp.status);
+        logStep('Erro da API: ' + detalhe);
+        throw new Error(detalhe);
       }
       for (const cand of data.candidates || []) {
         for (const part of (cand.content && cand.content.parts) || []) {
-          if (part.inlineData && part.inlineData.data) return part.inlineData.data;
+          if (part.inlineData && part.inlineData.data) {
+            logStep('Imagem recebida: ' + part.inlineData.data.length + ' caracteres.');
+            return part.inlineData.data;
+          }
         }
       }
-      throw new Error('A API não retornou nenhuma imagem.');
+      const motivo = (data.candidates && data.candidates[0] && data.candidates[0].finishReason) || 'sem candidatos';
+      logStep('API não devolveu imagem. Motivo: ' + motivo);
+      throw new Error('A API não retornou nenhuma imagem (' + motivo + ').');
     }
 
     function carregarImagem(src) {
@@ -358,8 +378,10 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
     }
 
     async function montarArte(base64Img, pecas, nomeArquivo, comDesconto) {
+      logStep('Montando arte com ' + pecas.length + ' placa(s)...');
       const img = await carregarImagem('data:image/jpeg;base64,' + base64Img);
       const logo = await carregarImagem(LOGO_DATA);
+      logStep('Imagem e logo carregados.');
       const L = 1080, A = 1350, margem = 44;
       const canvas = document.createElement('canvas');
       canvas.width = L; canvas.height = A;
@@ -445,10 +467,43 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       });
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+      logStep('Prévia pronta (' + dataUrl.length + ' caracteres). Exibindo...');
       previewEl.src = dataUrl;
       previewEl.style.display = 'block';
-      return Galeria.salvarNaGaleria(dataUrl.split(',')[1], nomeArquivo);
+      logStep('Salvando na galeria...');
+      const resultado = Galeria.salvarNaGaleria(dataUrl.split(',')[1], nomeArquivo);
+      logStep('Resultado do salvamento: ' + resultado);
+      return resultado;
     }
+
+    document.getElementById('testeSalvamento').onclick = async () => {
+      try {
+        logEl.textContent = '';
+        logStep('=== Teste sem Gemini ===');
+        const t = document.createElement('canvas');
+        t.width = 864; t.height = 1080;
+        const tc = t.getContext('2d');
+        const grad = tc.createLinearGradient(0, 0, t.width, t.height);
+        grad.addColorStop(0, '#06442B');
+        grad.addColorStop(1, '#fdf4e3');
+        tc.fillStyle = grad;
+        tc.fillRect(0, 0, t.width, t.height);
+        tc.fillStyle = '#ffffff';
+        tc.font = 'bold 44px Arial';
+        tc.textAlign = 'center';
+        tc.fillText('TESTE DE SALVAMENTO', t.width / 2, 120);
+        const testeB64 = t.toDataURL('image/jpeg', 0.9).split(',')[1];
+        const pecasTeste = [{ nome: 'Vestido Midi (teste)', codigo: 'TESTE', tamanho: 'M', valor: '99,90' }];
+        msg('Gerando imagem de teste...', 'info');
+        const res = await montarArte(testeB64, pecasTeste, 'teste_salvamento', false);
+        if (res === 'OK') botoesArte.style.display = 'grid';
+        msg(res === 'OK'
+          ? '✅ Teste OK! A prévia apareceu e a arte foi salva. Use "Ver arte salva".'
+          : ('Teste falhou ao salvar: ' + res), res === 'OK' ? 'ok' : 'erro');
+      } catch (e) {
+        msg('Erro no teste: ' + e.message, 'erro');
+      }
+    };
 
     const botoesArte = document.getElementById('botoesArte');
     document.getElementById('verArte').onclick = () => {
@@ -463,6 +518,8 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
     };
 
     document.getElementById('gerar').onclick = async () => {
+      logEl.textContent = '';
+      logStep('=== Iniciou geração ===');
       const chave = chaveEl.value.trim() || localStorage.getItem('cabide_chave') || '';
       if (!chave) { msg('Informe e salve a chave do Gemini.', 'erro'); return; }
       if (!fotos.length) { msg('Tire ou escolha pelo menos uma foto da roupa.', 'erro'); return; }
