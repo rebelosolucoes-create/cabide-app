@@ -15,12 +15,9 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
-import android.webkit.ValueCallback
-import android.webkit.UriArray
 import android.webkit.WebView
-import android.webkit.ValueCallback
-import android.webkit.UriArray
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.content.FileProvider
@@ -35,9 +32,13 @@ class MainActivity : Activity() {
     private var fotoCameraFile: File? = null
     private var cameraPending = false
 
+    /** Callback do input type=file da galeria, guardado até a foto ser escolhida. */
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
     companion object {
         private const val REQ_CAMERA = 1001
         private const val REQ_PERMISSAO_CAMERA = 1002
+        private const val REQ_GALERIA = 1003
         private const val MAX_LADO = 1600
     }
 
@@ -58,35 +59,40 @@ class MainActivity : Activity() {
             setSupportZoom(false)
         }
         webView.webViewClient = WebViewClient()
-                // Configuração para permitir escolher foto da galeria (Android 10+)
-        val filePathCallback = ArrayList<Uri>()
 
-        webView.webChromeClient = object(WebChromeClient()) {
-            // Método para Android 10 (API 29) e superior
+        // Permite que o <input type="file"> abra a galeria do aparelho.
+        webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
-                uploadMessage: ValueCallback<UriArray>,
-                filePathCallback: ValueCallback<Array<String>>?,
-                fileChooserParams: FileChooserParams
+                webView: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
             ): Boolean {
-                // Cria intent para abrir a galeria
-                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
-                }
+                // Cancela qualquer escolha anterior ainda pendente.
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = callback
 
-                try {
-                    // Retorna o resultado para o WebView
-                    uploadMessage.onReceiveValue(UriArray(arrayOf(intent.dataString)))
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "image/*"
+                    addCategory(Intent.CATEGORY_OPENABLE)
                 }
+                startActivityForResult(
+                    Intent.createChooser(intent, "Escolher foto da galeria"),
+                    REQ_GALERIA
+                )
                 return true
             }
         }
+
         webView.addJavascriptInterface(GalleryBridge(), "Galeria")
         webView.addJavascriptInterface(CameraBridge(), "Camera")
 
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    /** Restaura o callback quando a Activity é recriada (giro de tela, por exemplo). */
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        // Nada a restaurar: o callback é recriado pelo WebView ao abrir o seletor.
     }
 
     private fun avaliarJs(script: String) {
@@ -138,6 +144,18 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+
+        // Foto escolhida na galeria → devolve o URI para o <input type="file">.
+        if (requestCode == REQ_GALERIA) {
+            val callback = filePathCallback
+            filePathCallback = null
+            if (callback != null) {
+                val uri = if (resultCode == RESULT_OK) data?.data else null
+                callback.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+            }
+            return
+        }
+
         if (requestCode != REQ_CAMERA) return
 
         val arquivo = fotoCameraFile
