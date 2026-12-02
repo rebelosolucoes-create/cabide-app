@@ -92,7 +92,7 @@
         <div class="corpo" data-estilo="lazer">Lazer</div>
       </div>
       <p class="ajuda" style="margin-top:12px">Descrição da modelo (editável):</p>
-      <input type="text" id="modeloDesc" value="Mulher brasileira, 40+ anos, pele clara com textura natural, poros e linhas de expressão sutis, olhos pretos, cabelo preto longo, 1,55 m, 100% humana e realista">
+      <input type="text" id="modeloDesc" value="Mulher branca, brasileira, 40 anos, cabelo preto longo e ondulado, 1,55 m, 100% humana e realista">
     </section>
 
     <section>
@@ -312,27 +312,29 @@
       // Regra: com carimbo de desconto marcado, o VALOR não aparece. Sem carimbo, aparece o valor.
       const valorVisivel = !descontoEl.checked && valor;
       const valorTexto = valorVisivel ? ` R$ ${valor}.` : '';
-      const modelo = modeloDescEl.value.trim() || 'Mulher brasileira, 40+ anos, pele clara com textura natural, poros e linhas de expressão sutis, olhos pretos, cabelo preto longo, 1,55 m, 100% humana e realista';
+      const modelo = modeloDescEl.value.trim() || 'Mulher branca, brasileira, 40 anos, cabelo preto longo e ondulado, 1,55 m, 100% humana e realista';
 
       const acessorios = acessoriosEl.checked
         ? 'ACESSÓRIOS: complete o look com acessórios discretos e coordenados com a peça, mantendo a peça original intacta.'
         : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente nas fotos de referência.';
 
-      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, carimbo ou marca d'água na imagem. Deixe o lado limpo do enquadramento livre — ao lado da modelo — para a placa informativa que será aplicada depois no aparelho. A placa conterá SOMENTE o logotipo Cabide Atemporal no topo, seguido de: ${nome} — Cód: ${codigo} — Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' sem valor, pois o carimbo de desconto foi marcado' : ''}.`;
+      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, emblema, estrutura dourada, placa, carimbo ou marca d'água na imagem. Deixe uma faixa limpa na margem direita do enquadramento para a placa que será aplicada depois no aparelho. A placa conterá SOMENTE o logotipo Cabide Atemporal no topo, seguido de: ${nome} — Cód: ${codigo} — Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' sem valor, pois o carimbo de desconto foi marcado' : ''}.`;
 
-      return `Ultra-realistic professional studio photograph, 9:16 vertical aspect ratio (1080x1920), captured on a full-frame camera with an 85mm f/1.8 lens. In the scene, the model stands naturally and gracefully in a premium fashion studio space, wearing the exact garment from the reference image, preserving 100% of the fabric texture, print colors and natural drape.
+      return `Uma fotografia de estúdio em plano inteiro, em alta definição, capturada em câmera full-frame com lente 85mm f/1.8, iluminação difusa idêntica à da imagem de referência. Formato vertical 9:16 (1080x1920).
 
-MODELO: ${modelo}, corpo ${corpo}, estilo/pose: ${estilo}. Sharp focus on the model and the fabric.
+MODELO: a MESMA mulher branca, brasileira, com cabelos pretos longos e ondulados, aproximadamente 1,55 m de altura e 40 anos, corpo ${corpo}, estilo/pose ${estilo}. ${modelo}.
 
-VESTUÁRIO: a modelo veste obrigatoriamente a peça "${nome}" da imagem de referência em anexo, preservando fielmente a cor, o tecido, a estampa, o caimento e os detalhes originais da peça, sem alterar ou inventar detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
+EM DUAS POSES, LADO A LADO: duas imagens da mesma modelo lado a lado no mesmo quadro — uma pose FRONTAL e uma pose TRASEIRA —, vestindo exatamente a mesma peça. A pose e a iluminação são idênticas às da imagem de referência.
+
+VESTUÁRIO: a modelo veste obrigatoriamente o exato vestido longo de alças com estampa floral e babados "${nome}" da imagem de referência em anexo, preservando 100% da cor original, textura do tecido, estampa, babados, modelagem e caimento, sem alterar ou inventar detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
 
 ${acessorios}
 
-CENÁRIO: smooth curved S-wave wall split cleanly between crisp white on one side and the exact deep forest/emerald green tone of the Cabide Atemporal logo on the other, clean light neutral floor, soft diffused studio lighting with natural shadows. No rugs or extra objects.
+CENÁRIO: parede sólida em tom verde-azulado escuro e rico, limpa e uniforme. Uma planta de interior alta (Ficus lyrata / Fícus-lira), com grandes folhas verdes e vibrantes, em vaso de cerâmica cinza texturizado, no canto esquerdo do quadro. Piso revestido com grandes placas de porcelanato polido em bege claro, com reflexo sutil dos pés e bainhas dos vestidos. Luz natural de estúdio suave com sombras suaves. Sem elementos extra.
 
 ${identidade}
 
-HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e linhas de expressão sutis, fios de cabelo soltos naturais, sem aspecto plástico, render 3D ou traços artificiais. Natural depth of field, authentic editorial photography for Instagram.`;
+HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e linhas de expressão sutis, fios de cabelo soltos naturais, sem aspecto plástico, render 3D ou traços artificiais. Foco nítido na modelo, tecido e detalhes; profundidade de campo natural, fotografia editorial autêntica.`;
     }
 
     async function gerarImagem(chave, listaFotos, prompt) {
