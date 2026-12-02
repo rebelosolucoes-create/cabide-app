@@ -16,8 +16,11 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 - Sala premium com parede de fundo **branca + verde da logomarca**, logomarca aplicada intacta.
 - **Uma placa pequena por peça** (ex.: vestido + sapato = 2 placas).
   - **Obrigatório:** descrição, código e tamanho.
-  - **Valor é opcional:** se ficar em branco, não aparece na placa.
-- Carimbo **"ATÉ 50% OFF"** opcional: marque a opção na seção 4 e ele aparece na arte.
+  - **Valor e desconto são exclusivos:** se o carimbo "Até 50% OFF" estiver marcado, o valor NÃO aparece; se estiver desmarcado, o valor aparece e não há carimbo.
+- **Prompt promocional estilo "Maiô Deep"**: cenário tropical (piscina azul-turquesa, palmeiras, luz solar), acessórios dourados, título em caligrafia, recorte da vista traseira, flor de hibisco e faixa roxa — com nome/código/tamanho/valor vindos do formulário.
+- Carimbo **"Até 50% OFF"** opcional (fundo amarelo, letra preta).
+- Modelo editável (padrão: branca, cabelo preto, olhos pretos, 1,55 m).
+- Checkbox **"Aplicar logo, placa e carimbo no aparelho"**: marcado = o app aplica logo/placas/carimbo; desmarcado = o Gemini desenha todos os elementos promocionais.
 - Saída em feed do Instagram, 1080×1350.
 
 ---
