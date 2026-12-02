@@ -339,8 +339,27 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
         body: JSON.stringify(corpoReq)
       }, 60000);
       logStep('Resposta HTTP ' + resp.status + ' recebida.');
+      const contentType = resp.headers.get('content-type') || '';
       let data;
-      try { data = await resp.json(); } catch (e) { throw new Error('Resposta inválida da API (' + resp.status + ')'); }
+
+      // Se a API devolver a imagem diretamente (content-type image/*), usa o bytes como base64.
+      if (contentType.indexOf('image/') === 0) {
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        let binario = '';
+        for (let i = 0; i < bytes.length; i++) binario += String.fromCharCode(bytes[i]);
+        const b64 = btoa(binario);
+        logStep('Imagem recebida diretamente: ' + b64.length + ' caracteres.');
+        return b64;
+      }
+
+      // Caso contrário, lê como texto para poder mostrar o que veio se não for JSON.
+      const texto = await resp.text();
+      logStep('Corpo da resposta (' + texto.length + ' caracteres): ' + texto.substring(0, 300));
+      try {
+        data = JSON.parse(texto);
+      } catch (e) {
+        throw new Error('A API respondeu 200, mas o conteúdo não é JSON. Trecho: ' + texto.substring(0, 120));
+      }
       if (!resp.ok) {
         const detalhe = (data.error && data.error.message) || ('Erro ' + resp.status);
         logStep('Erro da API: ' + detalhe);
