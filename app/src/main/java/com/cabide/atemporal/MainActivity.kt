@@ -45,7 +45,7 @@ class MainActivity : Activity() {
         private const val MAX_LADO = 1600
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -57,6 +57,9 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             allowFileAccess = true
             allowContentAccess = true
+            // Permite que o JS do arquivo local chame a API do Gemini (evita bloqueio CORS).
+            @Suppress("DEPRECATION")
+            allowUniversalAccessFromFileURLs = true
             loadWithOverviewMode = true
             useWideViewPort = true
             setSupportZoom(false)

@@ -544,6 +544,10 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       const botao = document.getElementById('gerar');
       botao.disabled = true;
       botao.textContent = 'Gerando... aguarde';
+      // Limpa a prévia antiga (do teste) para não confundir com a arte real.
+      previewEl.style.display = 'none';
+      previewEl.src = '';
+      botoesArte.style.display = 'none';
       msg('Gerando a imagem com Gemini. Isso pode levar alguns segundos...', 'info');
       try {
         const imgB64 = await gerarImagem(chave, fotos, montarPrompt());
