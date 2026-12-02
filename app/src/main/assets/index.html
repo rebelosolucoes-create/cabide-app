@@ -533,6 +533,9 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
         valor: l.querySelector('.valor').value.trim()
       })).filter(p => p.nome || p.codigo || p.tamanho || p.valor);
       logStep('Peças preenchidas: ' + pecas.length);
+      pecas.forEach((p, i) => {
+        logStep('  Peça ' + (i + 1) + ': nome="' + p.nome + '" codigo="' + p.codigo + '" tamanho="' + p.tamanho + '" valor="' + p.valor + '"');
+      });
       if (!pecas.length) { msg('Informe a descrição de pelo menos uma peça.', 'erro'); return; }
       for (const p of pecas) {
         if (!p.nome) { msg('Descrição é obrigatória em todas as peças.', 'erro'); return; }
