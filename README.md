@@ -14,7 +14,10 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 - Corpo escolhido na hora: **Magro**, **Curvilíneo**, **G** ou **GG**.
 - Pode completar o look com **acessórios combinando** (ligado por padrão; pode desligar).
 - Sala premium com parede de fundo **branca + verde da logomarca**, logomarca aplicada intacta.
-- **Uma placa pequena por peça**, com descrição, código, tamanho e valor (ex.: vestido + sapato = 2 placas).
+- **Uma placa pequena por peça** (ex.: vestido + sapato = 2 placas).
+  - **Obrigatório:** descrição, código e tamanho.
+  - **Valor é opcional:** se ficar em branco, não aparece na placa.
+- Carimbo **"ATÉ 50% OFF"** opcional: marque a opção na seção 4 e ele aparece na arte.
 - Saída em feed do Instagram, 1080×1350.
 
 ---
@@ -75,9 +78,10 @@ Se o GitHub pedir login, use o navegador ou um **Personal Access Token** como se
 1. Em **1. Chave do Gemini**, cole sua chave e toque em **Salvar chave** (e em **Testar chave** para conferir).
 2. Em **2. Foto da roupa**, toque em **Tirar foto** (ou escolha da galeria). Repita para outras peças se quiser.
 3. Em **3. Corpo da modelo**, escolha **Magro**, **Curvilíneo**, **G** ou **GG**.
-4. Em **4. Peças e placas**, preencha descrição, código, tamanho e valor de cada peça. Use **+ Adicionar peça** para vestido, sapato, bolsa etc. Cada peça vira uma placa.
-5. Mantenha **Completar o look com acessórios** marcado se quiser que o app combine acessórios com a roupa.
-6. Toque em **Gerar arte**.
+4. Em **4. Peças e placas**, preencha **descrição, código e tamanho** (obrigatórios). O **valor é opcional** — deixe em branco se não quiser que apareça. Use **+ Adicionar peça** para vestido, sapato, bolsa etc. Cada peça vira uma placa.
+5. Marque **Carimbo "Até 50% OFF"** se quiser o selo na arte.
+6. Mantenha **Completar o look com acessórios** marcado se quiser que o app combine acessórios com a roupa.
+7. Toque em **Gerar arte**.
 7. A arte aparece como prévia e é salva automaticamente em **Pictures/Cabide Atemporal**.
 
 ---

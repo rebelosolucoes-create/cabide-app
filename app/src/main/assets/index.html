@@ -87,9 +87,10 @@
 
     <section>
       <h2>4. Peças e placas</h2>
-      <p class="ajuda">Descrição, código, tamanho e valor aparecem na placa da arte. <b>Cada peça vira uma placa pequena</b> (vestido + sapato = 2 placas).</p>
+      <p class="ajuda"><b>Obrigatório:</b> descrição, código e tamanho. O valor é opcional — se ficar em branco, não aparece. <b>Cada peça vira uma placa pequena</b> (vestido + sapato = 2 placas).</p>
       <div id="linhas"></div>
       <button type="button" class="btn-add" id="add">+ Adicionar peça</button>
+      <label class="opcao"><input type="checkbox" id="desconto"> 🏷️ Carimbo "Até 50% OFF" na arte</label>
       <label class="opcao"><input type="checkbox" id="acessorios" checked> Completar o look com acessórios combinando</label>
     </section>
 
@@ -120,6 +121,7 @@
     const previewEl = document.getElementById('preview');
     const linhas = document.getElementById('linhas');
     const acessoriosEl = document.getElementById('acessorios');
+    const descontoEl = document.getElementById('desconto');
     const fotos = [];
 
     function msg(texto, tipo) {
@@ -218,7 +220,7 @@
         '<div class="nome"><label>Descrição da peça</label><input type="text" class="nome" placeholder="Vestido Midi"></div>' +
         '<div><label>Código</label><input type="text" class="codigo" placeholder="102"></div>' +
         '<div><label>Tamanho</label><input type="text" class="tamanho" placeholder="M"></div>' +
-        '<div><label>Valor R$</label><input type="text" class="valor" placeholder="79,90"></div>' +
+        '<div><label>Valor R$ (opcional)</label><input type="text" class="valor" placeholder="79,90"></div>' +
         '<div><button type="button" class="btn-del">×</button></div>' +
         '<div><small>Cód./Tam./Valor</small></div>';
       div.querySelector('.btn-del').onclick = () => { if (linhas.children.length > 1) div.remove(); };
@@ -355,7 +357,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       return texto;
     }
 
-    async function montarArte(base64Img, pecas, nomeArquivo) {
+    async function montarArte(base64Img, pecas, nomeArquivo, comDesconto) {
       const img = await carregarImagem('data:image/jpeg;base64,' + base64Img);
       const logo = await carregarImagem(LOGO_DATA);
       const L = 1080, A = 1350, margem = 44;
@@ -370,6 +372,26 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
       const lw = Math.round(L * 0.28);
       const lh = Math.round(logo.height * (lw / logo.width));
       ctx.drawImage(logo, Math.round((L - lw) / 2), Math.round(A * 0.04), lw, lh);
+
+      // Carimbo "ATÉ 50% OFF" no canto superior direito, estilo selo inclinado.
+      if (comDesconto) {
+        ctx.save();
+        ctx.translate(L - 150, 210);
+        ctx.rotate(-12 * Math.PI / 180);
+        ctx.fillStyle = '#d2342b';
+        roundedRect(ctx, -118, -34, 236, 68, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        roundedRect(ctx, -112, -28, 224, 56, 9);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 34px Arial';
+        ctx.fillText('ATÉ 50% OFF', 0, -18);
+        ctx.restore();
+        ctx.textAlign = 'left';
+      }
 
       const compacto = pecas.length > 4;
       const cols = pecas.length === 1 ? 1 : 2;
@@ -415,9 +437,11 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
           x + pad, y + 42
         );
 
-        ctx.fillStyle = '#111111';
-        ctx.font = 'bold 21px Arial';
-        ctx.fillText(textoAjustado(ctx, 'R$ ' + (p.valor || '—'), maxW, 21, true), x + pad, y + 70);
+        if (p.valor) {
+          ctx.fillStyle = '#111111';
+          ctx.font = 'bold 21px Arial';
+          ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 21, true), x + pad, y + 70);
+        }
       });
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
@@ -448,8 +472,13 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
         codigo: l.querySelector('.codigo').value.trim(),
         tamanho: l.querySelector('.tamanho').value.trim(),
         valor: l.querySelector('.valor').value.trim()
-      })).filter(p => p.nome);
+      })).filter(p => p.nome || p.codigo || p.tamanho || p.valor);
       if (!pecas.length) { msg('Informe a descrição de pelo menos uma peça.', 'erro'); return; }
+      for (const p of pecas) {
+        if (!p.nome) { msg('Descrição é obrigatória em todas as peças.', 'erro'); return; }
+        if (!p.codigo) { msg('Código é obrigatório em todas as peças.', 'erro'); return; }
+        if (!p.tamanho) { msg('Tamanho é obrigatório em todas as peças.', 'erro'); return; }
+      }
 
       const botao = document.getElementById('gerar');
       botao.disabled = true;
@@ -459,7 +488,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis, fios
         const imgB64 = await gerarImagem(chave, fotos, montarPrompt());
         msg('Imagem gerada. Montando placa e salvando na galeria...', 'info');
         const nome = 'look_' + (pecas[0].codigo || 'insta');
-        const res = await montarArte(imgB64, pecas, nome);
+        const res = await montarArte(imgB64, pecas, nome, descontoEl.checked);
         if (res === 'OK') botoesArte.style.display = 'grid';
         msg(res === 'OK'
           ? 'Arte pronta! Salva em Pictures/Cabide Atemporal. Use os botões acima para ver.'
