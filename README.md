@@ -10,21 +10,21 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 ## O que o app faz
 
 - Tira a foto da roupa **pela câmera** (ou escolhe da galeria). Aceita até 4 fotos para vestido + sapato + acessórios.
-- Veste as peças em uma modelo fixa: **branca, cabelo preto, olhos pretos, 1,55 m, adulta, 100% humana**.
+- Veste as peças em uma **modelo editável** (padrão: brasileira, morena, 40 anos, cabelo castanho, olhos castanhos, 1,55 m, adulta, 100% humana e realista).
 - Corpo escolhido na hora: **Magro**, **Curvilíneo**, **G** ou **GG**.
 - Estilo/pose escolhido na hora: **Casual**, **Elegante**, **Trabalho** ou **Lazer**.
 - Pode completar o look com **acessórios combinando** (ligado por padrão; pode desligar).
-- Sala premium com parede de fundo **branca + verde da logomarca**, logomarca aplicada intacta.
+- Cena de estúdio premium: **parede verde escuro profundo com friso dourado vertical**, planta ornamental no canto superior esquerdo, piso de madeira claro, iluminação suave de estúdio; logomarca aplicada no canto superior direito, sem cobrir a modelo.
 - **Uma placa pequena por peça** (ex.: vestido + sapato = 2 placas).
   - **Obrigatório:** descrição, código e tamanho.
   - **Valor e desconto são exclusivos:** se o carimbo "Até 50% OFF" estiver marcado, o valor NÃO aparece; se estiver desmarcado, o valor aparece e não há carimbo.
-- **Prompt promocional estilo "Maiô Deep"**: cenário tropical (piscina azul-turquesa, palmeiras, luz solar), acessórios dourados, título em caligrafia, recorte da vista traseira, flor de hibisco e faixa roxa — com nome/código/tamanho/valor vindos do formulário.
-- Carimbo **"Até 50% OFF"** opcional (fundo amarelo, letra preta).
-- Modelo editável (padrão: branca, cabelo preto, olhos pretos, 1,55 m).
-- A **logomarca oficial e as placas são sempre aplicadas pelo app**, no canto/lateral, sem cobrir a modelo. O Gemini não desenha textos nem logos.
+- **Prompt promocional 9:16**: post vertical para Instagram — modelo à esquerda (planta no canto superior esquerdo, parede verde + friso dourado), carimbo circular **"até 50% OFF"** central à direita, placa branca com cabeçalho verde abaixo, logomarca **"Cabide Atemporal / Brechó"** no canto superior direito — com descrição/código/tamanho/valor vindos do formulário.
+- Carimbo **"até 50% OFF"** opcional (carimbo circular arrojado/inclinado, fundo vermelho, borda dourada, texto branco em negrito, central à direita; sem preço/R$ na arte).
+- Modelo editável (padrão: brasileira, morena, 40 anos, cabelo castanho, olhos castanhos, 1,55 m).
+- A **logomarca oficial, o carimbo e as placas são sempre aplicados pelo app**; o Gemini não desenha textos, logos, carimbos nem placas.
 - Saída vertical 9:16 (1080×1920) para stories/reels do Instagram.
-- Cenário: parede curva em S, branca de um lado e verde exato do logo, piso claro neutro, luz difusa de estúdio.
-- A **logomarca fica somente na parede**, em espaço livre, sem cobrir a modelo e sem estar na placa.
+- Cenário: parede verde escuro profundo + friso dourado vertical, planta ornamental, piso de madeira claro, iluminação suave de estúdio.
+- A **logomarca fica no canto superior direito**, em espaço livre sobre a parede verde, sem cobrir a modelo e sem estar na placa.
 
 ---
 
@@ -33,7 +33,7 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 A chave do Gemini precisa ter **faturamento ativo** no Google Cloud:
 https://aistudio.google.com/apikey → clique na chave → "Set up billing".
 
-Modelo de imagem usado: `gemini-3.1-flash-image` (constante `MODELO_GEMINI` em `index.html`).
+Modelo de imagem usado: `gemini-3.1-flash-lite-image` (constante `MODELO_GEMINI` em `index.html`).
 
 ---
 
@@ -85,7 +85,7 @@ Se o GitHub pedir login, use o navegador ou um **Personal Access Token** como se
 2. Em **2. Foto da roupa**, toque em **Tirar foto** (ou escolha da galeria). Repita para outras peças se quiser.
 3. Em **3. Corpo da modelo**, escolha **Magro**, **Curvilíneo**, **G** ou **GG**.
 4. Em **4. Peças e placas**, preencha **descrição, código e tamanho** (obrigatórios). O **valor é opcional** — deixe em branco se não quiser que apareça. Use **+ Adicionar peça** para vestido, sapato, bolsa etc. Cada peça vira uma placa.
-5. Marque **Carimbo "Até 50% OFF"** se quiser o selo na arte.
+5. Marque **Carimbo "até 50% OFF"** se quiser o selo na arte (com ele, o valor não aparece na placa).
 6. Mantenha **Completar o look com acessórios** marcado se quiser que o app combine acessórios com a roupa.
 7. Toque em **Gerar arte**.
 7. A arte aparece como prévia e é salva automaticamente em **Pictures/Cabide Atemporal**.

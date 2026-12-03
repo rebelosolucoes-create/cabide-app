@@ -50,7 +50,7 @@
 <body>
   <header>
     <h1>Cabide Atemporal</h1>
-    <p>Modelo: branca, cabelo preto, olhos pretos, 1,55 m · sala premium · 9:16 (1080×1920)</p>
+    <p>Modelo: morena, olhos castanhos, cabelo castanho, 1,55 m · sala premium · 9:16 (1080×1920)</p>
   </header>
 
   <div class="wrap">
@@ -92,7 +92,7 @@
         <div class="corpo" data-estilo="lazer">Lazer</div>
       </div>
       <p class="ajuda" style="margin-top:12px">Descrição da modelo (editável):</p>
-      <input type="text" id="modeloDesc" value="Mulher branca, brasileira, 40 anos, cabelo preto longo e ondulado, 1,55 m, 100% humana e realista">
+      <input type="text" id="modeloDesc" value="Mulher brasileira, morena, 40 anos, cabelo castanho longo e ondulado, olhos castanhos, 1,55 m, 100% humana e realista">
     </section>
 
     <section>
@@ -102,7 +102,7 @@
       <button type="button" class="btn-add" id="add">+ Adicionar peça</button>
       <label class="opcao"><input type="checkbox" id="desconto"> 🏷️ Carimbo "Até 50% OFF" (marque para aparecer; com ele, o valor não aparece)</label>
       <label class="opcao"><input type="checkbox" id="acessorios" checked> Completar o look com acessórios combinando</label>
-      <p class="ajuda" style="margin-top:10px">Logomarca aplicada só na parede; placa com <b>Desc, Cod, Tam e Valor</b>, sem cobrir a modelo.</p>
+      <p class="ajuda" style="margin-top:10px">Logomarca no canto superior direito; carimbo <b>até 50% OFF</b> central à direita quando marcado; placa com <b>Desc, Cod, Tam e Valor</b>, sem cobrir a modelo.</p>
     </section>
 
     <section>
@@ -310,31 +310,36 @@
       const tamanho = p.tamanho || '';
       const valor_formatado = p.valor || '';
       const promo_50_off = descontoEl.checked;
-      const modelo = modeloDescEl.value.trim() || 'Mulher branca, brasileira, 40 anos, cabelo preto longo e ondulado, 1,55 m, 100% humana e realista';
+      const modelo = modeloDescEl.value.trim() || 'Mulher brasileira, morena, 40 anos, cabelo castanho longo e ondulado, olhos castanhos, 1,55 m, 100% humana e realista';
 
       const acessorios = acessoriosEl.checked
         ? 'ACESSÓRIOS: complete o look com acessórios discretos e coordenados com a peça, mantendo a peça original intacta.'
         : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente em foto 1.';
 
-      const identidade = `IMPORTANTE PARA O APP: NÃO gere texto, título, etiqueta, código, selo, logotipo, emblema, estrutura dourada, placa, carimbo, marca d'água ou círculos de zoom. Reserve lado direito limpo. O app aplicará logotipo oficial circular dourado/verde "Cabide Atemporal", "Brechó" abaixo e placa. Dados que NÃO devem ser gerados na imagem: descricao="${descricao}" (máx. 15 caracteres), Cód=${codigo} (5 dígitos), Tam=${tamanho} (até 5 caracteres)${promo_50_off ? ', sem preço e sem R$ em nenhum lugar' : `, R$ ${valor_formatado}`}.`;
+      const identidade = `IMPORTANTE PARA O APP: NÃO gere texto, título, etiqueta, código, selo, logotipo, emblema, estrutura dourada, placa, carimbo, marca d'água ou círculos de zoom. Reserve o lado direito limpo. O app aplicará o logotipo oficial circular dourado/verde "Cabide Atemporal", "Brechó" abaixo, o carimbo de desconto e a placa. Dados que NÃO devem ser gerados na imagem: descricao="${descricao}" (máx. 15 caracteres), Cód=${codigo} (5 dígitos), Tam=${tamanho} (até 5 caracteres)${promo_50_off ? ', sem preço e sem R$ em nenhum lugar' : `, R$ ${valor_formatado}`}.`;
 
       return `Create a vertical 9:16 social media post for Cabide Atemporal Brechó based on foto 1, keeping the exact garment, model appearance, pose, and original colors/details unchanged without adding extra zoom circles or cluttering elements.
 
-Layout & Branding:
-- Left side: full-body photorealistic fashion shot of the modelo in foto 1 wearing the exact garment from foto 1. Modelo: ${modelo}; corpo ${corpo}; estilo ${estilo}. Preserve exact model appearance and pose; no invented changes.
-- Right side: clean layout featuring the circular gold-and-green "Cabide Atemporal" logo at the top, "Brechó" directly below it, and an info plaque containing:
-  * Line 1: ${descricao} (max 15 characters)
-  * Line 2: Cód: ${codigo} (5 digits)
-  * Line 3: Tam: ${tamanho} (up to 5 characters)
+Cena:
+- Professional studio fashion photography with soft, natural lighting, focused on a smiling Brazilian model in full body, positioned on the left side of the image, body fully visible, without cuts and without covering the outfit.
+- The model has wavy brown hair and wears the exact garment from foto 1; preserve fabric, cut, color and details. She stands on a light wood floor, nude high heels, soft lighting, no clutter.
 
-Conditional Pricing / Promo Mode:
+Left side:
+- Upper left: large ornamental plant vase with vibrant green foliage. Behind the model, deep dark green wall with a vertical gold trim separating the panels.
+
+Right side (graphic overlays):
+- Logo (upper right): over the dark green panel, upper right corner, circular gold-and-black emblem with stylized cabide icon at top and, below, "Cabide" in elegant script and "Atemporal" in smaller serif, all in gold; below the emblem, large gold serif font reads "Brechó".
+- Discount stamp (center right): overlapping the dark green panel, to the right of the model, circular discount stamp tilted (stamp style). Inner text in white and bold: "até 50% OFF".
+- Price plaque (below the stamp, right side): white rounded rectangle plaque with dark green header containing ${descricao} (max 15 characters) in white. Body in clean black: Cód: ${codigo}; Tam: ${tamanho}. Bottom line in large green and bold: R$ ${valor_formatado}.
+
+Conditional pricing / promo mode:
 - promo_50_off = ${promo_50_off ? 'true' : 'false'}.
 - If promo_50_off is false:
-  * Line 4 of the plaque MUST display: R$ ${valor_formatado}
-  * Do NOT include any "ATÉ 50% OFF" banner.
+  * The price plaque MUST display on its bottom line: R$ ${valor_formatado}
+  * Do NOT include any discount stamp or promo text.
 - If promo_50_off is true:
   * Do NOT display any price or R$ value anywhere on the plaque or image.
-  * Add the "ATÉ 50% OFF" banner in the lower right area following the clean, non-obstructive placement and styling standard of foto 2, without overlapping the model or the info plaque.
+  * Add the circular discount stamp "até 50% OFF" in the center right, tilted, without overlapping the model or the plaque.
 
 Strict Rules:
 - Preserve exact garment fabric, cut, and color from foto 1.
@@ -482,23 +487,23 @@ App requirement override: ${identidade}`;
       ctx.stroke();
       ctx.restore();
 
-      // promo_50_off: "ATÉ 50% OFF" lower right, estilo foto 2, sem sobrepor modelo ou placa.
+      // promo_50_off: carimbo circular "até 50% OFF" (stamp inclinado), central a direita, sem sobrepor modelo/placa; sem preco/R$.
       if (promo_50_off) {
         ctx.save();
-        ctx.translate(L - 250, 1420);
+        ctx.translate(L - margem - 230, 660);
+        ctx.rotate(-0.12);
         ctx.fillStyle = '#b30000';
-        roundedRect(ctx, -150, -60, 300, 120, 24);
+        ctx.beginPath();
+        ctx.arc(0, 0, 105, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#f5c400';
         ctx.lineWidth = 5;
-        roundedRect(ctx, -144, -54, 288, 108, 18);
         ctx.stroke();
-
-        ctx.fillStyle = '#f5c400';
+        ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = 'bold 32px Arial';
-        ctx.fillText('ATÉ 50% OFF', 0, 4);
+        ctx.font = 'bold 30px Arial';
+        ctx.fillText('até 50% OFF', 0, 2);
         ctx.restore();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
@@ -508,7 +513,7 @@ App requirement override: ${identidade}`;
       const quadW = 260, quadH = 340;
       const gaps = 16;
       const xBase = L - margem - quadW;
-      const yInicio = 600;
+      const yInicio = promo_50_off ? 800 : 600;
       const blocoH = pecas.length * quadH + (pecas.length - 1) * gaps;
       const yBase = Math.min(yInicio, A - 48 - blocoH);
 
