@@ -97,7 +97,7 @@
 
     <section>
       <h2>4. Peças e placas</h2>
-      <p class="ajuda"><b>Obrigatório:</b> descrição, código e tamanho. O valor é opcional — se ficar em branco, não aparece. <b>Cada peça vira uma placa pequena</b> (vestido + sapato = 2 placas).</p>
+      <p class="ajuda"><b>Obrigatório:</b> descrição (máx. 15), código (5 dígitos) e tamanho (máx. 5). O valor é opcional — se ficar em branco, não aparece. <b>Cada peça vira uma placa pequena</b> (vestido + sapato = 2 placas).</p>
       <div id="linhas"></div>
       <button type="button" class="btn-add" id="add">+ Adicionar peça</button>
       <label class="opcao"><input type="checkbox" id="desconto"> 🏷️ Carimbo "Até 50% OFF" (marque para aparecer; com ele, o valor não aparece)</label>
@@ -238,10 +238,10 @@
       const div = document.createElement('div');
       div.className = 'linha';
       div.innerHTML =
-        '<div class="nome"><label>Descrição da peça</label><input type="text" class="nome" placeholder="Vestido Midi"></div>' +
-        '<div><label>Código</label><input type="text" class="codigo" placeholder="102"></div>' +
-        '<div><label>Tamanho</label><input type="text" class="tamanho" placeholder="M"></div>' +
-        '<div><label>Valor R$ (opcional)</label><input type="text" class="valor" placeholder="79,90"></div>' +
+        '<div class="nome"><label>Descrição da peça (máx. 15)</label><input type="text" class="nome" maxlength="15" placeholder="Vestido Midi"></div>' +
+        '<div><label>Código (5 dígitos)</label><input type="text" class="codigo" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="11680"></div>' +
+        '<div><label>Tamanho (máx. 5)</label><input type="text" class="tamanho" maxlength="5" placeholder="M"></div>' +
+        '<div><label>Valor R$ (opcional)</label><input type="text" class="valor" placeholder="101,00"></div>' +
         '<div><button type="button" class="btn-del">×</button></div>' +
         '<div><small>Cód./Tam./Valor</small></div>';
       div.querySelector('.btn-del').onclick = () => { if (linhas.children.length > 1) div.remove(); };
@@ -305,36 +305,45 @@
 
     function montarPrompt(pecas) {
       const p = pecas[0] || {};
-      const nome = p.nome || 'peça';
+      const descricao = (p.nome || 'Peça').substring(0, 15);
       const codigo = p.codigo || '';
       const tamanho = p.tamanho || '';
-      const valor = p.valor || '';
-      // Regra: com carimbo de desconto marcado, o VALOR não aparece. Sem carimbo, aparece o valor.
-      const valorVisivel = !descontoEl.checked && valor;
-      const valorTexto = valorVisivel ? ` R$ ${valor}.` : '';
+      const valor_formatado = p.valor || '';
+      const promo_50_off = descontoEl.checked;
       const modelo = modeloDescEl.value.trim() || 'Mulher branca, brasileira, 40 anos, cabelo preto longo e ondulado, 1,55 m, 100% humana e realista';
 
       const acessorios = acessoriosEl.checked
         ? 'ACESSÓRIOS: complete o look com acessórios discretos e coordenados com a peça, mantendo a peça original intacta.'
-        : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente nas fotos de referência.';
+        : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente em foto 1.';
 
-      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, emblema, estrutura dourada, placa, carimbo ou marca d'água na imagem. Deixe espaço livre na parede para a logomarca oficial Cabide Atemporal aplicada SOMENTE pelo app na parede, sem cobrir a modelo e sem reduzir sua visibilidade. Deixe uma faixa limpa para a placa aplicada pelo app. A placa conterá SOMENTE Desc, Cod, Tam${descontoEl.checked ? '' : ' e Valor'}: ${nome} — Cod: ${codigo} — Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' sem valor, pois o carimbo de desconto foi marcado' : ''}.`;
+      const identidade = `IMPORTANTE PARA O APP: NÃO gere texto, título, etiqueta, código, selo, logotipo, emblema, estrutura dourada, placa, carimbo, marca d'água ou círculos de zoom. Reserve lado direito limpo. O app aplicará logotipo oficial circular dourado/verde "Cabide Atemporal", "Brechó" abaixo e placa. Dados que NÃO devem ser gerados na imagem: descricao="${descricao}" (máx. 15 caracteres), Cód=${codigo} (5 dígitos), Tam=${tamanho} (até 5 caracteres)${promo_50_off ? ', sem preço e sem R$ em nenhum lugar' : `, R$ ${valor_formatado}`}.`;
 
-      return `Uma fotografia de estúdio em plano inteiro, em alta definição, capturada em câmera full-frame com lente 85mm f/1.8, iluminação difusa idêntica à da imagem de referência. Formato vertical 9:16 (1080x1920).
+      return `Create a vertical 9:16 social media post for Cabide Atemporal Brechó based on foto 1, keeping the exact garment, model appearance, pose, and original colors/details unchanged without adding extra zoom circles or cluttering elements.
 
-MODELO: a MESMA mulher branca, brasileira, com cabelos pretos longos e ondulados, aproximadamente 1,55 m de altura e 40 anos, corpo ${corpo}, estilo/pose ${estilo}. ${modelo}. A modelo fica CENTRALIZADA no quadro, com corpo inteiro visível, sem cortes, sem reduzir a visibilidade da modelo e sem cobrir a roupa.
+Layout & Branding:
+- Left side: full-body photorealistic fashion shot of the modelo in foto 1 wearing the exact garment from foto 1. Modelo: ${modelo}; corpo ${corpo}; estilo ${estilo}. Preserve exact model appearance and pose; no invented changes.
+- Right side: clean layout featuring the circular gold-and-green "Cabide Atemporal" logo at the top, "Brechó" directly below it, and an info plaque containing:
+  * Line 1: ${descricao} (max 15 characters)
+  * Line 2: Cód: ${codigo} (5 digits)
+  * Line 3: Tam: ${tamanho} (up to 5 characters)
 
-EM UMA ÚNICA POSE FRONTAL: uma única imagem da modelo de frente, sem pose traseira, sem duas poses lado a lado e sem duplicar a modelo. A imagem de referência em anexo é a fonte de verdade: a pose e a iluminação são idênticas às da imagem de referência e NÃO se inventa outra pose.
+Conditional Pricing / Promo Mode:
+- promo_50_off = ${promo_50_off ? 'true' : 'false'}.
+- If promo_50_off is false:
+  * Line 4 of the plaque MUST display: R$ ${valor_formatado}
+  * Do NOT include any "ATÉ 50% OFF" banner.
+- If promo_50_off is true:
+  * Do NOT display any price or R$ value anywhere on the plaque or image.
+  * Add the "ATÉ 50% OFF" banner in the lower right area following the clean, non-obstructive placement and styling standard of foto 2, without overlapping the model or the info plaque.
 
-VESTUÁRIO: a modelo veste obrigatoriamente o EXATO tipo de peça "${nome}" visível na imagem de referência em anexo, preservando 100% da cor original, textura do tecido, estampa, modelagem, detalhes, ajustes, caimento e proporções. NÃO trocar por outro tipo de peça; NÃO inventar nem remover detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
+Strict Rules:
+- Preserve exact garment fabric, cut, and color from foto 1.
+- Ensure crisp, legible Portuguese text with zero typos.
+- Keep spacing balanced for 9:16 mobile viewing.
 
 ${acessorios}
 
-CENÁRIO: parede sólida em tom verde-azulado escuro e rico, limpa e uniforme. Uma planta de interior alta (Ficus lyrata / Fícus-lira), com grandes folhas verdes e vibrantes, em vaso de cerâmica cinza texturizado, no canto esquerdo do quadro. Piso revestido com grandes placas de porcelanato polido em bege claro, com reflexo sutil dos pés e bainhas dos vestidos. Luz natural de estúdio suave com sombras suaves. Sem elementos extra.
-
-${identidade}
-
-HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e linhas de expressão sutis, fios de cabelo soltos naturais, sem aspecto plástico, render 3D ou traços artificiais. Foco nítido na modelo, tecido e detalhes; profundidade de campo natural, fotografia editorial autêntica.`;
+App requirement override: ${identidade}`;
     }
 
     async function gerarImagem(chave, listaFotos, prompt) {
@@ -436,7 +445,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
       return texto;
     }
 
-    async function montarArte(base64Img, pecas, nomeArquivo, comDesconto) {
+    async function montarArte(base64Img, pecas, nomeArquivo, promo_50_off) {
       logStep('Montando arte com ' + pecas.length + ' placa(s)...');
       const img = await carregarImagem('data:image/jpeg;base64,' + base64Img);
       const logo = await carregarImagem(LOGO_DATA);
@@ -453,7 +462,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
       // Logomarca oficial SOMENTE na parede, em espaço livre, sem cobrir a modelo e sem estar na placa.
       const logoW = Math.round(L * 0.14);
       const logoH = Math.round(logo.height * (logoW / logo.width));
-      const logoX = margem;
+      const logoX = L - margem - logoW;
       const logoY = Math.round(A * 0.04);
       ctx.drawImage(logo, logoX, logoY, logoW, logoH);
 
@@ -473,8 +482,8 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
       ctx.stroke();
       ctx.restore();
 
-      // Banner "ATÉ 50% OFF" inspirado na Foto 1: fundo vermelho escuro, letreiro amarelo.
-      if (comDesconto) {
+      // promo_50_off: "ATÉ 50% OFF" lower right, estilo foto 2, sem sobrepor modelo ou placa.
+      if (promo_50_off) {
         ctx.save();
         ctx.translate(L - 250, 1420);
         ctx.fillStyle = '#b30000';
@@ -495,10 +504,10 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
         ctx.textBaseline = 'top';
       }
 
-      // Placa como se saísse da modelo central, com Desc, Cod, Tam e Valor; sem logo na placa.
+      // Lado direito: placa limpa com Line 1 descricao (máx. 15), Cód (5 dígitos), Tam (máx. 5), R$ quando sem promo.
       const quadW = 260, quadH = 340;
       const gaps = 16;
-      const xBase = Math.round(L / 2 + 70);
+      const xBase = L - margem - quadW;
       const yInicio = 600;
       const blocoH = pecas.length * quadH + (pecas.length - 1) * gaps;
       const yBase = Math.min(yInicio, A - 48 - blocoH);
@@ -533,22 +542,22 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
           const pad = 20;
           const maxW = quadW - pad * 2;
 
-          // Desc no topo da placa; logo fica somente na parede.
+          // Line 1 descricao (máx. 15); logo fica somente na parede.
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 20px Arial';
           ctx.textAlign = 'center';
-          ctx.fillText(textoAjustado(ctx, 'Desc. ' + (p.nome || 'Peça'), maxW, 20, true), x + quadW / 2, y + 24);
+          ctx.fillText(textoAjustado(ctx, (p.nome || 'Peça').substring(0, 15), maxW, 20, true), x + quadW / 2, y + 24);
 
           const textoY = y + 100;
 
           ctx.textAlign = 'left';
           ctx.fillStyle = '#111111';
           ctx.font = 'bold 18px Arial';
-          ctx.fillText(textoAjustado(ctx, 'Cod. ' + (p.codigo || '—'), maxW, 18, true), x + pad, textoY);
-          ctx.fillText(textoAjustado(ctx, 'Tam. ' + (p.tamanho || '—'), maxW, 18, true), x + pad, textoY + 34);
+          ctx.fillText(textoAjustado(ctx, 'Cód: ' + (p.codigo || '—'), maxW, 18, true), x + pad, textoY);
+          ctx.fillText(textoAjustado(ctx, 'Tam: ' + (p.tamanho || '—'), maxW, 18, true), x + pad, textoY + 34);
 
-          // Se NÃO tem desconto, o VALOR aparece destacado no rodapé verde escuro (estilo Foto 2)
-          if (p.valor && !comDesconto) {
+          // promo_50_off=false: Line 4 R$ valor_formatado; true: no price or R$ anywhere.
+          if (p.valor && !promo_50_off) {
             const rodapeH = 65;
             const rodapeY = y + quadH - rodapeH;
             ctx.fillStyle = VERDE;
@@ -558,7 +567,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 26px Arial';
             ctx.textAlign = 'center';
-            ctx.fillText(textoAjustado(ctx, 'Valor R$ ' + p.valor, maxW, 26, true), x + quadW / 2, rodapeY + 18);
+            ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 26, true), x + quadW / 2, rodapeY + 18);
             ctx.textAlign = 'left';
           }
         });
@@ -607,8 +616,9 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
       if (!pecas.length) { msg('Informe a descrição de pelo menos uma peça.', 'erro'); return; }
       for (const p of pecas) {
         if (!p.nome) { msg('Descrição é obrigatória em todas as peças.', 'erro'); return; }
-        if (!p.codigo) { msg('Código é obrigatório em todas as peças.', 'erro'); return; }
-        if (!p.tamanho) { msg('Tamanho é obrigatório em todas as peças.', 'erro'); return; }
+        if (p.nome.length > 15) { msg('Descrição deve ter no máximo 15 caracteres.', 'erro'); return; }
+        if (!/^\d{5}$/.test(p.codigo)) { msg('Código deve ter exatamente 5 dígitos.', 'erro'); return; }
+        if (!p.tamanho || p.tamanho.length > 5) { msg('Tamanho é obrigatório e deve ter no máximo 5 caracteres.', 'erro'); return; }
       }
       logStep('Validações OK. Chamando Gemini...');
 
