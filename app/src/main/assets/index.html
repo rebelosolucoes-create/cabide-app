@@ -452,34 +452,34 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
 
       // O logotipo NÃO é solto na parede: fica somente no topo da placa informativa.
 
-      // Banner "ATÉ 50% OFF": fundo amarelo, letra preta, estilo carimbo inclinado.
+      // Banner "ATÉ 50% OFF" inspirado na Foto 1: fundo vermelho escuro, letreiro amarelo.
       if (comDesconto) {
         ctx.save();
-        ctx.translate(L - 170, 320);
-        ctx.rotate(-10 * Math.PI / 180);
-        ctx.fillStyle = '#f5c400';
-        roundedRect(ctx, -135, -36, 270, 72, 6);
+        ctx.translate(L - 250, 1420);
+        ctx.fillStyle = '#b30000';
+        roundedRect(ctx, -150, -60, 300, 120, 24);
         ctx.fill();
-        ctx.strokeStyle = '#111111';
-        ctx.lineWidth = 3;
-        roundedRect(ctx, -129, -30, 258, 60, 4);
+        ctx.strokeStyle = '#f5c400';
+        ctx.lineWidth = 5;
+        roundedRect(ctx, -144, -54, 288, 108, 18);
         ctx.stroke();
-        ctx.fillStyle = '#111111';
+
+        ctx.fillStyle = '#f5c400';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = 'bold 32px Arial';
-        ctx.fillText('ATÉ 50% OFF', 0, 2);
+        ctx.fillText('ATÉ 50% OFF', 0, 4);
         ctx.restore();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
       }
 
-      // Placas QUADRADAS estilo premium, alinhadas na lateral direita, ao lado da roupa.
-      const quad = 200;                 // largura = altura (quadrada)
+      // Placas estilo Foto 2 (sem desconto): moldura verde escura, fundo claro, cabeçalho verde com nome, rodapé verde com valor.
+      const quadW = 260, quadH = 340;
       const gaps = 16;
-      const xBase = L - margem - quad;   // coluna fixa à direita
-      const yInicio = 640;
-      const blocoH = pecas.length * quad + (pecas.length - 1) * gaps;
+      const xBase = L - margem - quadW;
+      const yInicio = 580;
+      const blocoH = pecas.length * quadH + (pecas.length - 1) * gaps;
       const yBase = Math.min(yInicio, A - 48 - blocoH);
 
       ctx.textBaseline = 'top';
@@ -489,46 +489,63 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
 
         pecas.forEach((p, i) => {
           const x = xBase;
-          const y = yBase + i * (quad + gaps);
+          const y = yBase + i * (quadH + gaps);
 
-          // sombra
-          ctx.fillStyle = 'rgba(0,0,0,0.22)';
-          roundedRect(ctx, x + 4, y + 5, quad, quad, 10);
+          // Sombra
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          roundedRect(ctx, x + 6, y + 8, quadW, quadH, 16);
           ctx.fill();
 
-          // fundo branco premium com moldura verde
-          ctx.fillStyle = 'rgba(255,255,255,0.97)';
-          roundedRect(ctx, x, y, quad, quad, 10);
+          // Fundo principal da placa
+          ctx.fillStyle = '#faf8f5';
+          roundedRect(ctx, x, y, quadW, quadH, 16);
           ctx.fill();
+
+          // Moldura externa verde escuro
           ctx.strokeStyle = VERDE;
-          ctx.lineWidth = 3;
-          roundedRect(ctx, x, y, quad, quad, 10);
+          ctx.lineWidth = 4;
+          roundedRect(ctx, x, y, quadW, quadH, 16);
           ctx.stroke();
 
-          const pad = 18;
-          const maxW = quad - pad * 2;
-
-          // Logotipo SOMENTE no topo da placa.
-          const lw = 64;
-          const lh = Math.round(logo.height * (lw / logo.width));
-          ctx.drawImage(logo, Math.round(x + (quad - lw) / 2), y + 10, lw, lh);
-
-          const textoY = y + 14 + lh;
-
-          ctx.fillStyle = '#111111';
-          ctx.font = 'bold 17px Arial';
-          ctx.fillText(textoAjustado(ctx, p.nome || 'Peça', maxW, 17, true), x + pad, textoY);
-
+          // Cabeçalho verde escuro da placa (estilo Foto 2)
           ctx.fillStyle = VERDE;
-          ctx.font = 'bold 15px Arial';
-          ctx.fillText(textoAjustado(ctx, 'CÓD. ' + (p.codigo || '—'), maxW, 15, true), x + pad, textoY + 32);
-          ctx.fillText(textoAjustado(ctx, 'TAM. ' + (p.tamanho || '—'), maxW, 15, true), x + pad, textoY + 56);
+          roundedRect(ctx, x, y, quadW, 75, 16);
+          ctx.fill();
 
-          // Com carimbo de desconto marcado, o valor NÃO aparece na placa.
+          const pad = 20;
+          const maxW = quadW - pad * 2;
+
+          const lw = 60;
+          const lh = Math.round(logo.height * (lw / logo.width));
+          ctx.drawImage(logo, Math.round(x + (quadW - lw) / 2), y + 90, lw, lh);
+
+          const textoY = y + 100 + lh;
+
+          // Nome da peça em destaque no topo verde
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText(textoAjustado(ctx, p.nome || 'Peça', maxW, 22, true), x + quadW / 2, y + 24);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#111111';
+          ctx.font = 'bold 18px Arial';
+          ctx.fillText(textoAjustado(ctx, 'Cód. ' + (p.codigo || '—'), maxW, 18, true), x + pad, textoY);
+          ctx.fillText(textoAjustado(ctx, 'Tam. ' + (p.tamanho || '—'), maxW, 18, true), x + pad, textoY + 34);
+
+          // Se NÃO tem desconto, o VALOR aparece destacado no rodapé verde escuro (estilo Foto 2)
           if (p.valor && !comDesconto) {
-            ctx.fillStyle = '#111111';
-            ctx.font = 'bold 24px Arial';
-            ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 24, true), x + pad, textoY + 90);
+            const rodapeH = 65;
+            const rodapeY = y + quadH - rodapeH;
+            ctx.fillStyle = VERDE;
+            roundedRect(ctx, x, rodapeY, quadW, rodapeH, 16);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 26px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 26, true), x + quadW / 2, rodapeY + 18);
+            ctx.textAlign = 'left';
           }
         });
 
