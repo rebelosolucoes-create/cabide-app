@@ -102,7 +102,7 @@
       <button type="button" class="btn-add" id="add">+ Adicionar peça</button>
       <label class="opcao"><input type="checkbox" id="desconto"> 🏷️ Carimbo "Até 50% OFF" (marque para aparecer; com ele, o valor não aparece)</label>
       <label class="opcao"><input type="checkbox" id="acessorios" checked> Completar o look com acessórios combinando</label>
-      <p class="ajuda" style="margin-top:10px">A logomarca e as placas são aplicadas automaticamente, sem cobrir a modelo.</p>
+      <p class="ajuda" style="margin-top:10px">Logomarca aplicada só na parede; placa com <b>Desc, Cod, Tam e Valor</b>, sem cobrir a modelo.</p>
     </section>
 
     <section>
@@ -318,15 +318,15 @@
         ? 'ACESSÓRIOS: complete o look com acessórios discretos e coordenados com a peça, mantendo a peça original intacta.'
         : 'ACESSÓRIOS: não adicione nenhum acessório que não esteja presente nas fotos de referência.';
 
-      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, emblema, estrutura dourada, placa, carimbo ou marca d'água na imagem. Deixe uma faixa limpa na margem direita do enquadramento para a placa que será aplicada depois no aparelho. A placa conterá SOMENTE o logotipo Cabide Atemporal no topo, seguido de: ${nome} — Cód: ${codigo} — Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' sem valor, pois o carimbo de desconto foi marcado' : ''}.`;
+      const identidade = `IMPORTANTE: NÃO gere nenhum texto, título, etiqueta, código, selo, logotipo, emblema, estrutura dourada, placa, carimbo ou marca d'água na imagem. Deixe espaço livre na parede para a logomarca oficial Cabide Atemporal aplicada SOMENTE pelo app na parede, sem cobrir a modelo e sem reduzir sua visibilidade. Deixe uma faixa limpa para a placa aplicada pelo app. A placa conterá SOMENTE Desc, Cod, Tam${descontoEl.checked ? '' : ' e Valor'}: ${nome} — Cod: ${codigo} — Tam: ${tamanho}${valorTexto}${descontoEl.checked ? ' sem valor, pois o carimbo de desconto foi marcado' : ''}.`;
 
       return `Uma fotografia de estúdio em plano inteiro, em alta definição, capturada em câmera full-frame com lente 85mm f/1.8, iluminação difusa idêntica à da imagem de referência. Formato vertical 9:16 (1080x1920).
 
-MODELO: a MESMA mulher branca, brasileira, com cabelos pretos longos e ondulados, aproximadamente 1,55 m de altura e 40 anos, corpo ${corpo}, estilo/pose ${estilo}. ${modelo}.
+MODELO: a MESMA mulher branca, brasileira, com cabelos pretos longos e ondulados, aproximadamente 1,55 m de altura e 40 anos, corpo ${corpo}, estilo/pose ${estilo}. ${modelo}. A modelo fica CENTRALIZADA no quadro, com corpo inteiro visível, sem cortes, sem reduzir a visibilidade da modelo e sem cobrir a roupa.
 
-EM UMA ÚNICA POSE FRONTAL: uma única imagem da modelo de frente, ocupando o quadro inteiro, sem pose traseira, sem duas poses lado a lado e sem duplicar a modelo. A imagem de referência em anexo é a fonte de verdade: a pose e a iluminação são idênticas às da imagem de referência e NÃO se inventa outra pose.
+EM UMA ÚNICA POSE FRONTAL: uma única imagem da modelo de frente, sem pose traseira, sem duas poses lado a lado e sem duplicar a modelo. A imagem de referência em anexo é a fonte de verdade: a pose e a iluminação são idênticas às da imagem de referência e NÃO se inventa outra pose.
 
-VESTUÁRIO: a modelo veste obrigatoriamente o EXATO tipo de peça "${nome}" visível na imagem de referência em anexo, preservando 100% da cor original, textura do tecido, estampa, modelagem, detalhes, ajustes, caimento e proporções. NÃO trocar por vestido, maiô, calça, babados ou qualquer outra peça; NÃO inventar nem remover detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
+VESTUÁRIO: a modelo veste obrigatoriamente o EXATO tipo de peça "${nome}" visível na imagem de referência em anexo, preservando 100% da cor original, textura do tecido, estampa, modelagem, detalhes, ajustes, caimento e proporções. NÃO trocar por outro tipo de peça; NÃO inventar nem remover detalhes.${valorVisivel ? ` Valor: R$ ${valor}.` : ''}
 
 ${acessorios}
 
@@ -450,7 +450,10 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
       const w = img.width * escala, h = img.height * escala;
       ctx.drawImage(img, (L - w) / 2, (A - h) / 2, w, h);
 
-      // O logotipo NÃO é solto na parede: fica somente no topo da placa informativa.
+      // Logomarca oficial SOMENTE na parede, em espaço livre, sem cobrir a modelo e sem estar na placa.
+      const logoW = Math.round(L * 0.14);
+      const logoH = Math.round(logo.height * (logoW / logo.width));
+      ctx.drawImage(logo, margem, Math.round(A * 0.04), logoW, logoH);
 
       // Banner "ATÉ 50% OFF" inspirado na Foto 1: fundo vermelho escuro, letreiro amarelo.
       if (comDesconto) {
@@ -474,11 +477,11 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
         ctx.textBaseline = 'top';
       }
 
-      // Placas estilo Foto 2 (sem desconto): moldura verde escura, fundo claro, cabeçalho verde com nome, rodapé verde com valor.
+      // Placa como se saísse da modelo central, com Desc, Cod, Tam e Valor; sem logo na placa.
       const quadW = 260, quadH = 340;
       const gaps = 16;
-      const xBase = L - margem - quadW;
-      const yInicio = 580;
+      const xBase = Math.round(L / 2 + 70);
+      const yInicio = 600;
       const blocoH = pecas.length * quadH + (pecas.length - 1) * gaps;
       const yBase = Math.min(yInicio, A - 48 - blocoH);
 
@@ -515,22 +518,18 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
           const pad = 20;
           const maxW = quadW - pad * 2;
 
-          const lw = 60;
-          const lh = Math.round(logo.height * (lw / logo.width));
-          ctx.drawImage(logo, Math.round(x + (quadW - lw) / 2), y + 90, lw, lh);
-
-          const textoY = y + 100 + lh;
-
-          // Nome da peça em destaque no topo verde
+          // Desc no topo da placa; logo fica somente na parede.
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 22px Arial';
+          ctx.font = 'bold 20px Arial';
           ctx.textAlign = 'center';
-          ctx.fillText(textoAjustado(ctx, p.nome || 'Peça', maxW, 22, true), x + quadW / 2, y + 24);
+          ctx.fillText(textoAjustado(ctx, 'Desc. ' + (p.nome || 'Peça'), maxW, 20, true), x + quadW / 2, y + 24);
+
+          const textoY = y + 100;
 
           ctx.textAlign = 'left';
           ctx.fillStyle = '#111111';
           ctx.font = 'bold 18px Arial';
-          ctx.fillText(textoAjustado(ctx, 'Cód. ' + (p.codigo || '—'), maxW, 18, true), x + pad, textoY);
+          ctx.fillText(textoAjustado(ctx, 'Cod. ' + (p.codigo || '—'), maxW, 18, true), x + pad, textoY);
           ctx.fillText(textoAjustado(ctx, 'Tam. ' + (p.tamanho || '—'), maxW, 18, true), x + pad, textoY + 34);
 
           // Se NÃO tem desconto, o VALOR aparece destacado no rodapé verde escuro (estilo Foto 2)
@@ -544,7 +543,7 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 26px Arial';
             ctx.textAlign = 'center';
-            ctx.fillText(textoAjustado(ctx, 'R$ ' + p.valor, maxW, 26, true), x + quadW / 2, rodapeY + 18);
+            ctx.fillText(textoAjustado(ctx, 'Valor R$ ' + p.valor, maxW, 26, true), x + quadW / 2, rodapeY + 18);
             ctx.textAlign = 'left';
           }
         });

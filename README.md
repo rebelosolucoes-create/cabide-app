@@ -24,7 +24,7 @@ O APK é compilado automaticamente pelo GitHub Actions (sem precisar de Android 
 - A **logomarca oficial e as placas são sempre aplicadas pelo app**, no canto/lateral, sem cobrir a modelo. O Gemini não desenha textos nem logos.
 - Saída vertical 9:16 (1080×1920) para stories/reels do Instagram.
 - Cenário: parede curva em S, branca de um lado e verde exato do logo, piso claro neutro, luz difusa de estúdio.
-- A **logomarca fica somente no topo da placa informativa** (não solta na parede/enquadramento).
+- A **logomarca fica somente na parede**, em espaço livre, sem cobrir a modelo e sem estar na placa.
 
 ---
 
