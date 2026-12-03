@@ -453,7 +453,25 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
       // Logomarca oficial SOMENTE na parede, em espaço livre, sem cobrir a modelo e sem estar na placa.
       const logoW = Math.round(L * 0.14);
       const logoH = Math.round(logo.height * (logoW / logo.width));
-      ctx.drawImage(logo, margem, Math.round(A * 0.04), logoW, logoH);
+      const logoX = margem;
+      const logoY = Math.round(A * 0.04);
+      ctx.drawImage(logo, logoX, logoY, logoW, logoH);
+
+      // “Brechó” em destaque sob a logo, na parede; logo permanece intacta.
+      ctx.save();
+      ctx.fillStyle = '#d4af37';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.font = 'italic bold 30px Georgia';
+      const brechoY = logoY + logoH + 8;
+      ctx.fillText('Brechó', logoX + logoW / 2, brechoY);
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(logoX + logoW / 2 - 52, brechoY + 36);
+      ctx.lineTo(logoX + logoW / 2 + 52, brechoY + 36);
+      ctx.stroke();
+      ctx.restore();
 
       // Banner "ATÉ 50% OFF" inspirado na Foto 1: fundo vermelho escuro, letreiro amarelo.
       if (comDesconto) {
@@ -486,9 +504,6 @@ HUMANIZAÇÃO (ZERO TRAÇO DE IA): pele humana natural com poros visíveis e lin
       const yBase = Math.min(yInicio, A - 48 - blocoH);
 
       ctx.textBaseline = 'top';
-        ctx.fillStyle = VERDE;
-        ctx.font = 'bold 20px Arial';
-        ctx.fillText('GARIMPO DISPONÍVEL', xBase, yBase - 34);
 
         pecas.forEach((p, i) => {
           const x = xBase;
